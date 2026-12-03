@@ -47,6 +47,12 @@ export default function DiagnosticsScreen() {
               onPress={() => router.push('/diagnostics/design-system')}
             />
             <ListRow
+              title="Background capture"
+              subtitle="Run the native headless WebView against a provider"
+              showChevron
+              onPress={() => router.push('/diagnostics/background-capture')}
+            />
+            <ListRow
               title="Local storage self-test"
               subtitle="SQLCipher, migrations, and repository round-trip"
               showChevron

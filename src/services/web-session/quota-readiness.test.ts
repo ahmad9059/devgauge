@@ -24,7 +24,8 @@ describe('verified quota capture completion', () => {
       window('weekly', '0'),
       { ...window('monthly'), resetsSourceText: 'on Oct 15' },
     ];
-    expect(needsResetTiming('command-code', empty)).toBe(true);
+    // Unused windows never have an active reset to wait for.
+    expect(needsResetTiming('command-code', empty)).toBe(false);
     expect(needsResetTiming('command-code', empty, true)).toBe(false);
     expect(needsResetTiming('command-code', [window('rolling')], true)).toBe(
       true,
@@ -74,6 +75,13 @@ describe('verified quota capture completion', () => {
     };
     expect(needsResetTiming('claude', [session, weekly])).toBe(true);
     expect(needsResetTiming('codex', [session, weekly])).toBe(true);
+    // Claude reports resets_at null on a 0% window; there is nothing to wait for.
+    expect(
+      needsResetTiming('claude', [
+        { ...session, used: '0', utilization: 0 },
+        weekly,
+      ]),
+    ).toBe(false);
     expect(
       needsResetTiming('claude', [
         { ...session, resetsAt: '2026-10-01T09:00:00Z' },

@@ -75,6 +75,65 @@ describe('session host allowlist', () => {
     ).toBeNull();
     expect(allowedSessionHost('claude', 'http://claude.ai/x')).toBeNull();
   });
+
+  it('allows the social OAuth hosts each console actually redirects to', () => {
+    // Command Code offers GitHub, Google, Discord, Apple and email sign-in.
+    expect(
+      allowedSessionHost(
+        'command-code',
+        'https://github.com/login/oauth/authorize?client_id=x',
+      ),
+    ).toBe('github.com');
+    expect(
+      allowedSessionHost(
+        'command-code',
+        'https://accounts.google.com/o/oauth2/auth',
+      ),
+    ).toBe('accounts.google.com');
+    expect(
+      allowedSessionHost(
+        'command-code',
+        'https://discord.com/oauth2/authorize',
+      ),
+    ).toBe('discord.com');
+    expect(
+      allowedSessionHost(
+        'command-code',
+        'https://appleid.apple.com/auth/authorize',
+      ),
+    ).toBe('appleid.apple.com');
+
+    // OpenCode Console signs in with GitHub or Google.
+    expect(
+      allowedSessionHost(
+        'opencode-go',
+        'https://github.com/login/oauth/authorize',
+      ),
+    ).toBe('github.com');
+    expect(
+      allowedSessionHost(
+        'opencode-go',
+        'https://accounts.google.com/o/oauth2/auth',
+      ),
+    ).toBe('accounts.google.com');
+
+    // ChatGPT also supports Microsoft accounts.
+    expect(
+      allowedSessionHost(
+        'codex',
+        'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+      ),
+    ).toBe('login.microsoftonline.com');
+
+    // The extra hosts stay scoped to the provider that needs them.
+    expect(allowedSessionHost('claude', 'https://github.com/login')).toBeNull();
+    expect(
+      allowedSessionHost('opencode-go', 'https://discord.com/oauth2/authorize'),
+    ).toBeNull();
+    expect(
+      allowedSessionHost('command-code', 'https://evil.test/github'),
+    ).toBeNull();
+  });
 });
 
 describe('session persistence', () => {

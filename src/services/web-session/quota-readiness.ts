@@ -31,6 +31,9 @@ export function needsResetTiming(
   if (providerId === 'github-copilot' && pageQuotaReady) return false;
   return windows.some(
     (window) =>
+      // An unused window has no active reset (Claude's API returns null at 0%),
+      // so waiting for one can never succeed and only delays the refresh.
+      window.utilization !== 0 &&
       !(
         providerId === 'command-code' &&
         pageQuotaReady &&

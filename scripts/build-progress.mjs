@@ -19,13 +19,16 @@ if (!['phone', 'universal'].includes(artifact)) {
 }
 process.env.ANDROID_ARTIFACT = artifact;
 const production = process.env.APP_VARIANT === 'production';
+const bundle = process.env.ANDROID_BUNDLE === '1';
 const marketing = process.env.DEVGAUGE_MARKETING === '1';
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
-const output = production
-  ? `artifacts/devgauge-${version}-arm64.apk`
-  : marketing
-    ? 'artifacts/devgauge-marketing.apk'
-    : `artifacts/devgauge-preview-${artifact}.apk`;
+const output = bundle
+  ? `artifacts/devgauge-${version}-arm64.aab`
+  : production
+    ? `artifacts/devgauge-${version}-arm64.apk`
+    : marketing
+      ? 'artifacts/devgauge-marketing.apk'
+      : `artifacts/devgauge-preview-${artifact}.apk`;
 await mkdir('artifacts', { recursive: true });
 // Keep the last successful artifact until its replacement has built.
 const logPath = production
@@ -138,7 +141,7 @@ android {
   percent = 5;
   render();
   const gradleArgs = [
-    'assembleRelease',
+    bundle ? 'bundleRelease' : 'assembleRelease',
     '--no-daemon',
     '--max-workers=2',
     '--console=plain',
@@ -155,7 +158,7 @@ android {
   );
   totalTasks = tasks.size;
   percent = 10;
-  stage = 'Compiling Android APK';
+  stage = bundle ? 'Compiling Android AAB' : 'Compiling Android APK';
   render();
   await run('./gradlew', gradleArgs, path.resolve('android'), (line) => {
     const match = /^> Task (\S+)/.exec(line);
@@ -168,11 +171,13 @@ android {
       : 10;
     stage = `Compiling ${match[1]}`;
   });
-  stage = 'Copying finished APK';
+  stage = 'Copying finished artifact';
   percent = 99;
   render();
   await copyFile(
-    'android/app/build/outputs/apk/release/app-release.apk',
+    bundle
+      ? 'android/app/build/outputs/bundle/release/app-release.aab'
+      : 'android/app/build/outputs/apk/release/app-release.apk',
     output,
   );
   if (production) {
@@ -188,7 +193,13 @@ android {
   percent = 100;
   render();
   console.log(
-    `\n${production ? 'Signed release APK' : 'Internal test APK'}: ${output}`,
+    `\n${
+      bundle
+        ? 'Signed Play AAB'
+        : production
+          ? 'Signed release APK'
+          : 'Internal test APK'
+    }: ${output}`,
   );
 } catch (error) {
   console.error(`\nBuild failed. Full output: ${logPath}\n${error.message}`);

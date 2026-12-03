@@ -4,6 +4,7 @@ import {
 } from '@/providers/registry';
 import { refreshUsageNotifications } from '@/services/notifications/usage-notifications';
 import { marketingEnabled } from '@/config/marketing';
+import { diagnosticsEnabled } from '@/config/diagnostics-runtime';
 import { createExpoNotificationScheduler } from '@/services/notifications/expo-scheduler';
 import {
   createContext,
@@ -76,7 +77,11 @@ const SYNCABLE: ProviderState[] = [
   'auth-expired',
   'error',
 ];
-const PER_PROVIDER_TIMEOUT_MS = 12_000;
+// A cold hidden WebView has to boot the provider's SPA and issue its own usage
+// request. Measured on a physical Pixel 6a that routinely exceeds 12 s, which
+// used to fail the first attempt and need a retry.
+const PER_PROVIDER_TIMEOUT_MS = 20_000;
+const ENGINE_DEADLINE_MS = 30_000;
 const FAST_REFRESH_TIMEOUT_MS = 2500;
 
 type SyncStatus = {
@@ -198,6 +203,16 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         ?.injectJavaScript(
           `if (window.__devgaugeRunId === ${runId}) window.__devgaugeStopCapture && window.__devgaugeStopCapture(); true;`,
         );
+      if (diagnosticsEnabled)
+        console.log(
+          '[devgauge-refresh] finish',
+          providerId,
+          'run',
+          runId,
+          'windows',
+          windows?.length ?? 0,
+          windows?.length ? '' : `error=${failure.code} ${failure.message}`,
+        );
       if (windows?.length)
         job.resolve({
           windows,
@@ -307,7 +322,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             vault: createSecureVault(createSecureStoreBackend()),
             nextId: () => Crypto.randomUUID(),
             concurrency: 2,
-            deadlineMs: 15_000,
+            deadlineMs: ENGINE_DEADLINE_MS,
             maxRetries: 3,
             transport: {
               supports: (connection) => supportsMountedUsage(connection),
@@ -527,6 +542,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           runId?: number;
         };
         if (data.runId !== job.runId) return;
+        if (diagnosticsEnabled) {
+          console.log(
+            `[devgauge-refresh] ${job.provider.id} ${String(data.type)} ${
+              data.url ?? ''
+            } len=${(data.body ?? data.text ?? '').length}`,
+            (data.body ?? data.text ?? '').slice(0, 3000),
+          );
+        }
         if (data.type === 'fast-miss') {
           loadFullPage(providerId, job.runId);
           return;

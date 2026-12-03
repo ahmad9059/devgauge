@@ -5,7 +5,14 @@ const PERCENT =
 const FRACTION =
   /(\d[\d,\u00a0\u202f]*(?:\.\d+)?)\s*(?:\/|of)\s*(\d[\d,\u00a0\u202f]*(?:\.\d+)?)\s*(?:monthly\s+)?(ai\s+credits?|credits?|requests?|tokens?)?/i;
 const STOP_SECTION =
-  /^(?:additional usage|features|usage limit resets|daily usage|analytics|usage history|full reset|available resets?|buy credits|purchase credits|history)\b/i;
+  /^(?:additional usage|features|usage limit resets|daily usage|analytics|usage history|usage breakdown|model breakdown|models?|full reset|available resets?|buy credits|purchase credits|history)\b/i;
+
+/**
+ * A quota value sits immediately below its heading. Percentages much further
+ * down belong to analytics tables ("SHARE OF USAGE <0.1%") and must never
+ * overwrite the real limit.
+ */
+const MAX_LINES_AFTER_HEADING = 12;
 
 function keyForKind(keyMap: WindowKeyMap, kind: string): string | null {
   return Object.keys(keyMap).find((key) => keyMap[key].kind === kind) ?? null;
@@ -90,6 +97,7 @@ export function parseUsageText(
     .slice(0, 2000);
   const out = new Map<string, RawWindow>();
   let currentKey: string | null = null;
+  let currentKeyLine = -1;
   let pendingReset: string | null = null;
   let last: RawWindow | null = null;
 
@@ -132,16 +140,19 @@ export function parseUsageText(
       continue;
     }
     const key = sectionKey(line, keyMap);
-    if (key && key !== currentKey) {
+    if (key) {
       currentKey = key;
+      currentKeyLine = index;
       pendingReset = null;
       last = null;
     }
     if (!currentKey) continue;
+    const nearHeading = index - currentKeyLine <= MAX_LINES_AFTER_HEADING;
 
     const percent = PERCENT.exec(line);
     const fraction = FRACTION.exec(line);
     const reset = /^resets?\s*(.*)/i.exec(line);
+    if (!nearHeading) continue;
     if (reset) {
       let value = reset[1].trim();
       if (!value) {

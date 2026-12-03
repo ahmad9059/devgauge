@@ -21,6 +21,7 @@ import type { UsageWindow } from '@/domain/usage';
 import { useReloadProviders } from '@/features/dashboard/app-providers';
 import {
   ANTIGRAVITY_TOKEN_URL,
+  antigravityClientId,
   buildAuthorizeUrl,
   extractAuthCode,
   parseTokenResponse,
@@ -140,6 +141,14 @@ export default function AntigravityScreen() {
   };
 
   const openSignIn = async () => {
+    if (antigravityClientId() === '') {
+      // Without the public Antigravity CLI client id the consent page would
+      // open with an empty client_id and fail at Google.
+      setStatus(
+        'Antigravity sign-in is not configured in this build. Add the Antigravity OAuth client id and secret to .env, then rebuild.',
+      );
+      return;
+    }
     setBusy(true);
     try {
       const pkce = pkceRef.current ?? (await makePkce());

@@ -40,6 +40,25 @@ export const USAGE_BRIDGE_SCRIPT = `
       var body = document.body;
       if (!body) return;
       var text = body.innerText || '';
+      // A detached WebView (background refresh) has no layout, so innerText is
+      // empty. Fall back to textContent with block separators and scripts
+      // removed. Quota labels and values still pair up line by line.
+      if (text.length === 0) {
+        try {
+          var clone = body.cloneNode(true);
+          var junk = clone.querySelectorAll('script,style,noscript,svg,template');
+          for (var j = 0; j < junk.length; j += 1) {
+            if (junk[j].parentNode) junk[j].parentNode.removeChild(junk[j]);
+          }
+          var blocks = clone.querySelectorAll(
+            'div,p,li,tr,h1,h2,h3,h4,h5,h6,section,article,header,footer,td,th,br',
+          );
+          for (var b = 0; b < blocks.length; b += 1) {
+            blocks[b].appendChild(document.createTextNode('\\n'));
+          }
+          text = clone.textContent || '';
+        } catch (e) {}
+      }
       if (text.length > 0 && text.length < 60000 && text !== lastText) {
         lastText = text;
         post({ type: 'text', text: text });
@@ -65,7 +84,7 @@ export const USAGE_BRIDGE_SCRIPT = `
       timer = setInterval(function () {
         postText();
         ticks += 1;
-        if (ticks > 40 || window.__devgaugeCaptureActive === false) clearInterval(timer);
+        if (ticks > 120 || window.__devgaugeCaptureActive === false) clearInterval(timer);
       }, 250);
     } catch (e) {}
     try {

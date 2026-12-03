@@ -328,4 +328,67 @@ describe('page text parsing', () => {
     expect(byLabel['Weekly']).toBe('89');
     expect(byLabel['Monthly']).toBe('78');
   });
+
+  it('keeps the real monthly limit when an analytics table follows it', () => {
+    // Live Command Code page: the model table's "<0.1%" share used to
+    // overwrite the 24% monthly limit because both sat under the same heading.
+    const keyMap = SESSION_PROVIDERS['command-code'].keyMap;
+    const text = [
+      'USAGE LIMITS',
+      '5-HOUR LIMIT',
+      '1%',
+      'Resets in 2h 30m',
+      'WEEKLY LIMIT',
+      '2%',
+      'Resets in 2d',
+      'MONTHLY LIMIT',
+      '24%',
+      'Resets on Dec 13',
+      '//',
+      'Usage breakdown',
+      'CURRENT BILLING MONTH',
+      'MODEL / TOOL\tREQUESTS\tTOKENS\tSHARE OF USAGE',
+      'MODELS',
+      'GLM-5.3\t120\t28.7M\t<0.1%',
+    ].join('\n');
+    const windows = toDomainWindows(parseUsageText(text, keyMap), keyMap);
+    const byLabel = Object.fromEntries(windows.map((w) => [w.label, w.used]));
+    expect(byLabel['Monthly']).toBe('24');
+    expect(windows.find((w) => w.label === 'Monthly')?.resetsSourceText).toBe(
+      'on Dec 13',
+    );
+  });
+
+  it('reads Codex spend_control as the monthly credit allowance', () => {
+    const body = JSON.stringify({
+      rate_limit: {
+        primary_window: { used_percent: 23, reset_at: 1796328914 },
+        secondary_window: { used_percent: 17, reset_at: 1796897565 },
+      },
+      spend_control: {
+        individual_limit: {
+          unit: 'credit',
+          limit: '200',
+          used: '0.0',
+          reset_after_seconds: 2440148,
+          reset_at: 1798761600,
+        },
+      },
+    });
+    const windows = toDomainWindows(
+      extractRawWindows(
+        [{ url: 'https://chatgpt.com/backend-api/wham/usage', body }],
+        codex,
+      ),
+      codex,
+      new Date('2026-12-03T18:00:00Z'),
+    );
+    const monthly = windows.find(
+      (window) => window.label === 'Monthly credits',
+    );
+    expect(monthly?.used).toBe('0');
+    expect(monthly?.limit).toBe('200');
+    expect(monthly?.unit).toBe('credits');
+    expect(monthly?.resetsAt).toBe('2027-01-01T00:00:00.000Z');
+  });
 });

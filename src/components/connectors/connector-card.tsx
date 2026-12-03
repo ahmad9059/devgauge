@@ -97,7 +97,7 @@ export function ConnectorCard({
         {onSignIn ? (
           <Button
             size="compact"
-            label="Connect"
+            label={hasConnection ? 'Reconnect' : 'Connect'}
             icon="login-variant"
             accessibilityHint="Opens the provider page inside DevGauge"
             onPress={onSignIn}

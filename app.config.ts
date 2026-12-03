@@ -80,6 +80,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           : marketingMode
             ? 'app.devgauge.marketing'
             : `app.devgauge.${environment}`,
+      // The Expo template and dev client add permissions this app never uses.
+      // Play reviews special access, and DevGauge only needs network access,
+      // notifications, vibration, wake locks and the biometric prompt.
+      blockedPermissions: [
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+      ],
       versionCode: 1,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',

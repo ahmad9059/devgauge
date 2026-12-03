@@ -54,6 +54,8 @@ export const SESSION_PROVIDERS: Record<
       'auth.openai.com',
       'accounts.google.com',
       'appleid.apple.com',
+      // ChatGPT also offers Microsoft-account sign-in.
+      'login.microsoftonline.com',
     ],
     keyMap: {
       // Codex presents both limit windows as percentage remaining, not used.
@@ -69,6 +71,13 @@ export const SESSION_PROVIDERS: Record<
         label: 'Workspace monthly credit limit',
         kind: 'monthly',
         remaining: true,
+        unit: 'credits',
+      },
+      // Current Codex payload exposes the monthly credit allowance as
+      // spend_control.individual_limit { used, limit, reset_at }.
+      individual_limit: {
+        label: 'Monthly credits',
+        kind: 'monthly',
         unit: 'credits',
       },
     },
@@ -89,7 +98,16 @@ export const SESSION_PROVIDERS: Record<
     label: 'Command Code',
     // Usage lives in the Studio console (no documented HTTP usage API).
     usageUrl: 'https://commandcode.ai/usage',
-    allowedHosts: ['commandcode.ai'],
+    // The Studio sign-in page offers GitHub, Google, Discord, Apple and email.
+    // Every one of those buttons navigates off-site, so the OAuth hosts must be
+    // allowed or the sign-in silently dead-ends.
+    allowedHosts: [
+      'commandcode.ai',
+      'github.com',
+      'accounts.google.com',
+      'appleid.apple.com',
+      'discord.com',
+    ],
     keyMap: {
       five_hour: FIVE_HOUR,
       hourly: FIVE_HOUR,
@@ -102,7 +120,8 @@ export const SESSION_PROVIDERS: Record<
     label: 'OpenCode Go',
     // Usage is tracked in the OpenCode console.
     usageUrl: 'https://opencode.ai/auth',
-    allowedHosts: ['opencode.ai'],
+    // The console signs in through GitHub or Google social OAuth.
+    allowedHosts: ['opencode.ai', 'github.com', 'accounts.google.com'],
     keyMap: {
       five_hour: FIVE_HOUR,
       weekly: WEEKLY,

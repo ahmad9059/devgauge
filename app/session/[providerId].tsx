@@ -4,7 +4,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 import type { WebViewErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 
-import { Button, ErrorState, Header, Screen } from '@/components/ui';
+import { Button, ErrorState, Header, Notice, Screen } from '@/components/ui';
+import { diagnosticsEnabled } from '@/config/diagnostics-runtime';
 import { spacing } from '@/design/tokens';
 import { useTheme } from '@/design/theme-provider';
 import type { UsageWindow } from '@/domain/usage';
@@ -214,6 +215,17 @@ export default function SessionScreen() {
         body?: string;
         text?: string;
       };
+      if (diagnosticsEnabled) {
+        // Dev/preview builds only: lets a live sign-in be diagnosed from the
+        // Metro/logcat output without persisting any page content.
+        const sample = (data.body ?? data.text ?? '').slice(0, 4000);
+        console.log(
+          `[devgauge-capture] ${String(data.type)} ${data.url ?? ''} len=${
+            (data.body ?? data.text ?? '').length
+          }`,
+          sample,
+        );
+      }
       if (data.type === 'usage' && typeof data.body === 'string') {
         capturedRef.current.push({ url: data.url ?? '', body: data.body });
       } else if (data.type === 'text' && typeof data.text === 'string') {
@@ -247,6 +259,20 @@ export default function SessionScreen() {
         config.keyMap,
         capturedAtRef.current,
       );
+      if (diagnosticsEnabled && windows.length > 0) {
+        console.log(
+          '[devgauge-capture] parsed',
+          JSON.stringify(
+            windows.map((window) => ({
+              key: window.externalKey,
+              used: window.used,
+              limit: window.limit,
+              percent: window.utilization,
+              resetsAt: window.resetsAt,
+            })),
+          ),
+        );
+      }
       if (windows.length > 0) {
         setWindows(windows);
         setStatus('Usage found. Finishing…');
@@ -260,6 +286,12 @@ export default function SessionScreen() {
     <Screen edges={['left', 'right', 'bottom']}>
       <View style={styles.screen}>
         <Header title={config.label} />
+        {sessionProvider === 'opencode-go' ? (
+          <Notice tone="warning" icon="flask-outline">
+            OpenCode Go is experimental and has not been verified against a live
+            account. Usage may be missing if the console changes.
+          </Notice>
+        ) : null}
         <View style={styles.statusRow}>
           {busy ? (
             <ActivityIndicator

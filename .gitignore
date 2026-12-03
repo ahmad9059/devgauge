@@ -2,6 +2,10 @@ node_modules/
 .expo/
 dist/
 android/
+# Local Expo modules keep their Android source inside the repo.
+!modules/*/android/
+!modules/*/android/**
+modules/*/android/build/
 .idea/
 .env
 .env.*

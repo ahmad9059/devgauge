@@ -32,6 +32,28 @@ artifacts/devgauge-1.0.0-arm64.apk.sha256
 artifacts/android-build-release.log
 ```
 
+## Play Store AAB
+
+```sh
+npm run android:release-aab
+```
+
+This uses the same clean prebuild, production package, architecture, and
+persistent upload key as the APK command, but produces:
+
+```text
+artifacts/devgauge-1.0.0-arm64.aab
+artifacts/devgauge-1.0.0-arm64.aab.sha256
+```
+
+Upload the AAB to Play Console; keep `.release/` as the upload key for every
+future update. A quick static check before upload:
+
+```sh
+bundletool validate --bundle=artifacts/devgauge-1.0.0-arm64.aab
+bundletool dump manifest --bundle=artifacts/devgauge-1.0.0-arm64.aab
+```
+
 ## Signing-key preservation
 
 The first local release build creates `.release/devgauge-release.keystore` and `.release/signing.json`. Both files are private, ignored by Git, and required for subsequent local release builds.
