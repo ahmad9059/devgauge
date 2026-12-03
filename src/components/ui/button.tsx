@@ -99,7 +99,7 @@ export function Button({
     marginVertical: compact ? compactButton.verticalHitSlop : undefined,
     paddingVertical,
     paddingHorizontal,
-    borderRadius: radii.control,
+    borderRadius: radii.pill,
     borderWidth: borderWidths.thin,
     borderColor: colors.border,
     backgroundColor: colors.background,

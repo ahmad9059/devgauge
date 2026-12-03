@@ -47,6 +47,7 @@ import { clearCachedUsage, deleteAllLocalData } from '@/services/local-data';
 import { resetAppDatabaseFile } from '@/storage/app-database';
 import { createSecureStoreBackend } from '@/storage/secure-store-backend';
 import { createSecureVault } from '@/storage/secure-vault';
+import { TabSwipe } from '@/components/navigation/tab-swipe';
 
 const THEME_OPTIONS: {
   value: ThemePreference;
@@ -183,251 +184,253 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen>
-      <ScreenScroll>
-        <Header title="Settings" subtitle="Appearance, data, and privacy" />
+    <TabSwipe>
+      <Screen>
+        <ScreenScroll>
+          <Header title="Settings" subtitle="Appearance, data, and privacy" />
 
-        <SectionTitle>Appearance</SectionTitle>
-        <Card padded={false}>
-          <View style={styles.cardPad}>
+          <SectionTitle>Appearance</SectionTitle>
+          <Card padded={false}>
+            <View style={styles.cardPad}>
+              <ListRow
+                title="Theme"
+                subtitle="Applied immediately and saved on this device"
+                trailing={
+                  <View style={styles.trailing}>
+                    <Text
+                      style={[
+                        typography.label,
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      {themeLabel}
+                    </Text>
+                    <Icon
+                      name="chevron-right"
+                      size={22}
+                      color={theme.colors.textMuted}
+                    />
+                  </View>
+                }
+                onPress={() => setThemeSheet(true)}
+              />
+              <ListRow
+                title="Text size"
+                subtitle="App-scaled on top of the system font setting"
+                trailing={
+                  <View style={styles.trailing}>
+                    <Text
+                      style={[
+                        typography.label,
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      {TEXT_SCALE_LABELS[textScale]}
+                    </Text>
+                    <Icon
+                      name="chevron-right"
+                      size={22}
+                      color={theme.colors.textMuted}
+                    />
+                  </View>
+                }
+                onPress={() => setTextSheet(true)}
+              />
+            </View>
+          </Card>
+
+          <SectionTitle>Notifications</SectionTitle>
+          <Card>
             <ListRow
-              title="Theme"
-              subtitle="Applied immediately and saved on this device"
-              trailing={
-                <View style={styles.trailing}>
-                  <Text
-                    style={[
-                      typography.label,
-                      { color: theme.colors.textSecondary },
-                    ]}
-                  >
-                    {themeLabel}
-                  </Text>
-                  <Icon
-                    name="chevron-right"
-                    size={22}
-                    color={theme.colors.textMuted}
+              title="Usage alerts & resets"
+              subtitle="Configure thresholds, quiet hours and local reminders"
+              showChevron
+              onPress={() => router.push('/notifications')}
+            />
+          </Card>
+
+          <SectionTitle>Privacy &amp; Security</SectionTitle>
+          <Card padded={false}>
+            <View style={styles.cardPad}>
+              <ListRow
+                title="Anonymous usage analytics"
+                subtitle="Event counts only. No usage values, accounts, or page text."
+                trailing={
+                  <Switch
+                    accessibilityLabel="Anonymous usage analytics"
+                    value={analyticsEnabled}
+                    onValueChange={persistAnalytics}
                   />
-                </View>
-              }
-              onPress={() => setThemeSheet(true)}
-            />
-            <ListRow
-              title="Text size"
-              subtitle="App-scaled on top of the system font setting"
-              trailing={
-                <View style={styles.trailing}>
-                  <Text
-                    style={[
-                      typography.label,
-                      { color: theme.colors.textSecondary },
-                    ]}
-                  >
-                    {TEXT_SCALE_LABELS[textScale]}
-                  </Text>
-                  <Icon
-                    name="chevron-right"
-                    size={22}
-                    color={theme.colors.textMuted}
+                }
+              />
+              <ListRow
+                title="Privacy policy"
+                showChevron
+                onPress={() => router.push('/legal/privacy')}
+              />
+              <ListRow
+                title="Terms of use"
+                showChevron
+                onPress={() => router.push('/legal/terms')}
+              />
+              <ListRow
+                title="Provider disclosures"
+                showChevron
+                onPress={() => router.push('/legal/providers')}
+              />
+            </View>
+          </Card>
+
+          <SectionTitle>Data</SectionTitle>
+          <Card padded={false}>
+            <View style={styles.cardPad}>
+              <ListRow
+                title="Clear cached usage"
+                subtitle="Removes stored snapshots but keeps connections"
+                onPress={() => {
+                  setDataMessage(null);
+                  setDataAction('cache');
+                }}
+              />
+              <ListRow
+                title="Delete all local data"
+                destructive
+                subtitle="Removes connections, snapshots, credentials, and settings"
+                onPress={() => {
+                  setDataMessage(null);
+                  setDataAction('delete');
+                }}
+              />
+            </View>
+          </Card>
+          {dataMessage ? (
+            <Notice tone="info" icon="information-outline">
+              {dataMessage}
+            </Notice>
+          ) : null}
+
+          <SectionTitle>Help &amp; About</SectionTitle>
+          <Card padded={false}>
+            <View style={styles.cardPad}>
+              <ListRow
+                title="Support"
+                showChevron
+                onPress={() => router.push('/support')}
+              />
+              <ListRow
+                title="Licenses"
+                showChevron
+                onPress={() => router.push('/legal/licenses')}
+              />
+              {diagnosticsEnabled ? (
+                <>
+                  <ListRow
+                    title="Diagnostics"
+                    subtitle="Development and internal test builds only"
+                    showChevron
+                    onPress={() => router.push('/diagnostics')}
                   />
-                </View>
-              }
-              onPress={() => setTextSheet(true)}
-            />
-          </View>
-        </Card>
+                </>
+              ) : null}
+            </View>
+          </Card>
+          <Text style={[typography.caption, { color: theme.colors.textMuted }]}>
+            DevGauge {version}
+          </Text>
+        </ScreenScroll>
 
-        <SectionTitle>Notifications</SectionTitle>
-        <Card>
-          <ListRow
-            title="Usage alerts & resets"
-            subtitle="Configure thresholds, quiet hours and local reminders"
-            showChevron
-            onPress={() => router.push('/notifications')}
-          />
-        </Card>
-
-        <SectionTitle>Privacy &amp; Security</SectionTitle>
-        <Card padded={false}>
-          <View style={styles.cardPad}>
+        <Sheet
+          visible={themeSheet}
+          title="Theme"
+          onClose={() => setThemeSheet(false)}
+        >
+          {THEME_OPTIONS.map((option) => (
             <ListRow
-              title="Anonymous usage analytics"
-              subtitle="Event counts only. No usage values, accounts, or page text."
+              key={option.value}
+              title={option.label}
+              subtitle={option.description}
+              selected={preference === option.value}
               trailing={
-                <Switch
-                  accessibilityLabel="Anonymous usage analytics"
-                  value={analyticsEnabled}
-                  onValueChange={persistAnalytics}
-                />
+                preference === option.value ? (
+                  <Icon name="check" size={22} color={theme.colors.accent} />
+                ) : undefined
               }
-            />
-            <ListRow
-              title="Privacy policy"
-              showChevron
-              onPress={() => router.push('/legal/privacy')}
-            />
-            <ListRow
-              title="Terms of use"
-              showChevron
-              onPress={() => router.push('/legal/terms')}
-            />
-            <ListRow
-              title="Provider disclosures"
-              showChevron
-              onPress={() => router.push('/legal/providers')}
-            />
-          </View>
-        </Card>
-
-        <SectionTitle>Data</SectionTitle>
-        <Card padded={false}>
-          <View style={styles.cardPad}>
-            <ListRow
-              title="Clear cached usage"
-              subtitle="Removes stored snapshots but keeps connections"
               onPress={() => {
-                setDataMessage(null);
-                setDataAction('cache');
+                setPreference(option.value);
+                persistTheme(option.value);
+                setThemeSheet(false);
               }}
             />
+          ))}
+        </Sheet>
+
+        <Sheet
+          visible={textSheet}
+          title="Text size"
+          onClose={() => setTextSheet(false)}
+        >
+          <Text style={[typography.caption, { color: theme.colors.textMuted }]}>
+            Resets in 2h 05m · 71% weekly used
+          </Text>
+          {TEXT_SCALE_PRESETS.map((scale) => (
             <ListRow
-              title="Delete all local data"
-              destructive
-              subtitle="Removes connections, snapshots, credentials, and settings"
+              key={scale}
+              title={TEXT_SCALE_LABELS[scale]}
+              subtitle={`${Math.round(scale * 100)}% of the base size`}
+              selected={textScale === scale}
+              trailing={
+                textScale === scale ? (
+                  <Icon name="check" size={22} color={theme.colors.accent} />
+                ) : undefined
+              }
               onPress={() => {
-                setDataMessage(null);
-                setDataAction('delete');
+                setTextScale(scale);
+                persistTextScale(scale);
+                setTextSheet(false);
               }}
             />
-          </View>
-        </Card>
-        {dataMessage ? (
-          <Notice tone="info" icon="information-outline">
-            {dataMessage}
-          </Notice>
-        ) : null}
+          ))}
+        </Sheet>
 
-        <SectionTitle>Help &amp; About</SectionTitle>
-        <Card padded={false}>
-          <View style={styles.cardPad}>
-            <ListRow
-              title="Support"
-              showChevron
-              onPress={() => router.push('/support')}
+        <Sheet
+          visible={dataAction !== null}
+          title={
+            dataAction === 'delete'
+              ? 'Delete all local data'
+              : 'Clear cached usage'
+          }
+          onClose={() => setDataAction(null)}
+        >
+          {dataAction === 'delete' ? (
+            <Notice tone="warning" icon="alert-outline">
+              This removes every connection, stored snapshot, credential, and
+              preference on this device. It cannot be undone. Browser sign-in
+              may remain; sign out on provider websites to remove it.
+            </Notice>
+          ) : (
+            <Notice tone="warning" icon="alert-outline">
+              This removes stored usage snapshots. Connections and settings are
+              kept.
+            </Notice>
+          )}
+          <Stack gap="sm" style={{ flex: 0 }}>
+            <Button
+              label={
+                dataAction === 'delete' ? 'Delete everything' : 'Clear cache'
+              }
+              variant={dataAction === 'delete' ? 'danger' : 'secondary'}
+              icon={dataAction === 'delete' ? 'delete-outline' : 'broom'}
+              onPress={dataAction === 'delete' ? runDeleteAll : runClearCache}
             />
-            <ListRow
-              title="Licenses"
-              showChevron
-              onPress={() => router.push('/legal/licenses')}
+            <Button
+              label="Cancel"
+              variant="ghost"
+              onPress={() => setDataAction(null)}
             />
-            {diagnosticsEnabled ? (
-              <>
-                <ListRow
-                  title="Diagnostics"
-                  subtitle="Development and internal test builds only"
-                  showChevron
-                  onPress={() => router.push('/diagnostics')}
-                />
-              </>
-            ) : null}
-          </View>
-        </Card>
-        <Text style={[typography.caption, { color: theme.colors.textMuted }]}>
-          DevGauge {version}
-        </Text>
-      </ScreenScroll>
-
-      <Sheet
-        visible={themeSheet}
-        title="Theme"
-        onClose={() => setThemeSheet(false)}
-      >
-        {THEME_OPTIONS.map((option) => (
-          <ListRow
-            key={option.value}
-            title={option.label}
-            subtitle={option.description}
-            selected={preference === option.value}
-            trailing={
-              preference === option.value ? (
-                <Icon name="check" size={22} color={theme.colors.accent} />
-              ) : undefined
-            }
-            onPress={() => {
-              setPreference(option.value);
-              persistTheme(option.value);
-              setThemeSheet(false);
-            }}
-          />
-        ))}
-      </Sheet>
-
-      <Sheet
-        visible={textSheet}
-        title="Text size"
-        onClose={() => setTextSheet(false)}
-      >
-        <Text style={[typography.caption, { color: theme.colors.textMuted }]}>
-          Resets in 2h 05m · 71% weekly used
-        </Text>
-        {TEXT_SCALE_PRESETS.map((scale) => (
-          <ListRow
-            key={scale}
-            title={TEXT_SCALE_LABELS[scale]}
-            subtitle={`${Math.round(scale * 100)}% of the base size`}
-            selected={textScale === scale}
-            trailing={
-              textScale === scale ? (
-                <Icon name="check" size={22} color={theme.colors.accent} />
-              ) : undefined
-            }
-            onPress={() => {
-              setTextScale(scale);
-              persistTextScale(scale);
-              setTextSheet(false);
-            }}
-          />
-        ))}
-      </Sheet>
-
-      <Sheet
-        visible={dataAction !== null}
-        title={
-          dataAction === 'delete'
-            ? 'Delete all local data'
-            : 'Clear cached usage'
-        }
-        onClose={() => setDataAction(null)}
-      >
-        {dataAction === 'delete' ? (
-          <Notice tone="warning" icon="alert-outline">
-            This removes every connection, stored snapshot, credential, and
-            preference on this device. It cannot be undone. Browser sign-in may
-            remain; sign out on provider websites to remove it.
-          </Notice>
-        ) : (
-          <Notice tone="warning" icon="alert-outline">
-            This removes stored usage snapshots. Connections and settings are
-            kept.
-          </Notice>
-        )}
-        <Stack gap="sm" style={{ flex: 0 }}>
-          <Button
-            label={
-              dataAction === 'delete' ? 'Delete everything' : 'Clear cache'
-            }
-            variant={dataAction === 'delete' ? 'danger' : 'secondary'}
-            icon={dataAction === 'delete' ? 'delete-outline' : 'broom'}
-            onPress={dataAction === 'delete' ? runDeleteAll : runClearCache}
-          />
-          <Button
-            label="Cancel"
-            variant="ghost"
-            onPress={() => setDataAction(null)}
-          />
-        </Stack>
-      </Sheet>
-    </Screen>
+          </Stack>
+        </Sheet>
+      </Screen>
+    </TabSwipe>
   );
 }
 

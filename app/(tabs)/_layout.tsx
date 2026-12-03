@@ -16,14 +16,17 @@ export default function TabLayout() {
       initialRouteName="usage"
       tabBarPosition="bottom"
       screenOptions={{
-        // Keep horizontal swipes, but nested scrolling below lets a vertical
-        // drag with slight sideways drift scroll instead of changing tabs.
-        swipeEnabled: true,
+        // The screens handle deliberate horizontal swipes themselves
+        // (TabSwipe); the native pager was switching on vertical scroll drift.
+        swipeEnabled: false,
         animationEnabled: true,
         tabBarShowIcon: true,
         tabBarIndicatorStyle: { height: 0 },
         tabBarActiveTintColor: theme.colors.accent,
         tabBarInactiveTintColor: theme.colors.textMuted,
+        // Scrolling near the bar must not leave a pressed/hover tint on a tab.
+        tabBarPressColor: 'transparent',
+        tabBarPressOpacity: 1,
         tabBarStyle: {
           backgroundColor: theme.colors.tabBar,
           elevation: 0,

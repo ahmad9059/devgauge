@@ -1,5 +1,6 @@
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppErrorBoundary } from '@/components/app-error-boundary';
 import { marketingEnabled } from '@/config/marketing';
@@ -69,15 +70,17 @@ function ThemedApp() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider initialPreference={marketingEnabled ? 'dark' : 'system'}>
-      <AppProvidersProvider>
-        <SyncProvider>
-          <ThemedApp />
-          {!marketingEnabled ? <SettingsSync /> : null}
-          {!marketingEnabled ? <AnalyticsRuntime /> : null}
-          {!marketingEnabled ? <NotificationRuntime /> : null}
-        </SyncProvider>
-      </AppProvidersProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider initialPreference={marketingEnabled ? 'dark' : 'system'}>
+        <AppProvidersProvider>
+          <SyncProvider>
+            <ThemedApp />
+            {!marketingEnabled ? <SettingsSync /> : null}
+            {!marketingEnabled ? <AnalyticsRuntime /> : null}
+            {!marketingEnabled ? <NotificationRuntime /> : null}
+          </SyncProvider>
+        </AppProvidersProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -18,6 +18,7 @@ import type { ProviderView } from '@/features/dashboard/provider-view-types';
 import { isApiKeyProvider } from '@/providers/api-key/candidates';
 import { isSessionProvider } from '@/services/web-session/session-config';
 import { connectorMetadata } from '@/features/connections/connector-metadata';
+import { TabSwipe } from '@/components/navigation/tab-swipe';
 
 export default function ConnectorsScreen() {
   const router = useRouter();
@@ -66,73 +67,75 @@ export default function ConnectorsScreen() {
   };
 
   return (
-    <Screen>
-      <ScreenScroll>
-        <Header title="Connectors" subtitle="Connect a provider" />
-        {actionError ? (
-          <Notice tone="danger" icon="alert-outline">
-            {actionError}
-          </Notice>
-        ) : null}
-        <Stack gap="md">
-          {providers.map((provider) => {
-            const metadata = connectorMetadata[provider.id];
-            const session = isSessionProvider(provider.id);
-            const google = provider.id === 'gemini-cli';
-            const signIn = session
-              ? {
-                  pathname: '/session/[providerId]' as const,
-                  params: { providerId: provider.id },
-                }
-              : google
-                ? { pathname: '/antigravity' as const }
-                : null;
-            return (
-              <ConnectorCard
-                key={provider.id}
-                provider={provider}
-                authMethod={metadata.authMethod}
-                dataSummary={metadata.dataSummary}
-                retention={metadata.retention}
-                onSignIn={
-                  signIn
-                    ? () => {
-                        cancelProvider(provider.id);
-                        router.push(signIn);
-                      }
-                    : undefined
-                }
-                onOpenUsage={() =>
-                  router.push({
-                    pathname: '/provider/[providerId]',
+    <TabSwipe>
+      <Screen>
+        <ScreenScroll>
+          <Header title="Connectors" subtitle="Connect a provider" />
+          {actionError ? (
+            <Notice tone="danger" icon="alert-outline">
+              {actionError}
+            </Notice>
+          ) : null}
+          <Stack gap="md">
+            {providers.map((provider) => {
+              const metadata = connectorMetadata[provider.id];
+              const session = isSessionProvider(provider.id);
+              const google = provider.id === 'gemini-cli';
+              const signIn = session
+                ? {
+                    pathname: '/session/[providerId]' as const,
                     params: { providerId: provider.id },
-                  })
-                }
-                onConnect={
-                  signIn
-                    ? undefined
-                    : () =>
-                        router.push(
-                          isApiKeyProvider(provider.id)
-                            ? {
-                                pathname: '/apikey/[providerId]',
-                                params: { providerId: provider.id },
-                              }
-                            : {
-                                pathname: '/connect/[providerId]',
-                                params: { providerId: provider.id },
-                              },
-                        )
-                }
-                onDisconnect={() => {
-                  void disconnect(provider);
-                }}
-                disconnecting={disconnecting.includes(provider.id)}
-              />
-            );
-          })}
-        </Stack>
-      </ScreenScroll>
-    </Screen>
+                  }
+                : google
+                  ? { pathname: '/antigravity' as const }
+                  : null;
+              return (
+                <ConnectorCard
+                  key={provider.id}
+                  provider={provider}
+                  authMethod={metadata.authMethod}
+                  dataSummary={metadata.dataSummary}
+                  retention={metadata.retention}
+                  onSignIn={
+                    signIn
+                      ? () => {
+                          cancelProvider(provider.id);
+                          router.push(signIn);
+                        }
+                      : undefined
+                  }
+                  onOpenUsage={() =>
+                    router.push({
+                      pathname: '/provider/[providerId]',
+                      params: { providerId: provider.id },
+                    })
+                  }
+                  onConnect={
+                    signIn
+                      ? undefined
+                      : () =>
+                          router.push(
+                            isApiKeyProvider(provider.id)
+                              ? {
+                                  pathname: '/apikey/[providerId]',
+                                  params: { providerId: provider.id },
+                                }
+                              : {
+                                  pathname: '/connect/[providerId]',
+                                  params: { providerId: provider.id },
+                                },
+                          )
+                  }
+                  onDisconnect={() => {
+                    void disconnect(provider);
+                  }}
+                  disconnecting={disconnecting.includes(provider.id)}
+                />
+              );
+            })}
+          </Stack>
+        </ScreenScroll>
+      </Screen>
+    </TabSwipe>
   );
 }

@@ -135,35 +135,37 @@ const darkColors: ThemeColors = {
   tabBarBorder: '#1F1F1F',
 };
 
+// Warm, paper-like light mode. Pure white is deliberately avoided so long
+// sessions do not glare; cards sit on the same beige with soft warm borders.
 const lightColors: ThemeColors = {
-  background: '#FFFFFF',
-  surface: '#FFFFFF',
-  surfaceElevated: '#FAFAFA',
-  surfaceRaised: '#F4F4F5',
-  surfaceSunken: '#F4F4F5',
-  border: '#E4E4E7',
-  borderStrong: '#D4D4D8',
-  controlBorder: '#8A8A93',
-  textPrimary: '#09090B',
-  textSecondary: '#52525B',
-  textMuted: '#67676F',
-  textInverse: '#FFFFFF',
-  accent: '#09090B',
-  accentMuted: '#52525B',
-  accentContrast: '#FFFFFF',
-  positive: '#15803D',
+  background: '#F6F2E8',
+  surface: '#FBF8F1',
+  surfaceElevated: '#FFFDF8',
+  surfaceRaised: '#EFE9DC',
+  surfaceSunken: '#EDE6D8',
+  border: '#E0D8C8',
+  borderStrong: '#CFC5B2',
+  controlBorder: '#8B8271',
+  textPrimary: '#2A2620',
+  textSecondary: '#5C5548',
+  textMuted: '#6F6759',
+  textInverse: '#FFFDF8',
+  accent: '#2A2620',
+  accentMuted: '#5C5548',
+  accentContrast: '#FBF8F1',
+  positive: '#3F7A4F',
   warning: '#8A5A12',
-  danger: '#B91C1C',
-  info: '#1D4ED8',
-  dangerFill: '#B91C1C',
+  danger: '#B3261E',
+  info: '#2F5FA8',
+  dangerFill: '#B3261E',
   dangerContrast: '#FFFFFF',
-  focus: '#1D4ED8',
-  overlay: 'rgba(9, 9, 11, 0.4)',
-  skeleton: '#E4E4E7',
-  progressTrack: '#E4E4E7',
-  progressFill: '#09090B',
-  tabBar: '#FFFFFF',
-  tabBarBorder: '#E4E4E7',
+  focus: '#2F5FA8',
+  overlay: 'rgba(42, 38, 32, 0.35)',
+  skeleton: '#E7E0D2',
+  progressTrack: '#E4DCCD',
+  progressFill: '#2A2620',
+  tabBar: '#F1EBDF',
+  tabBarBorder: '#E2DACA',
 };
 
 const darkTones: Record<StatusTone, ToneColors> = {
@@ -176,12 +178,12 @@ const darkTones: Record<StatusTone, ToneColors> = {
 };
 
 const lightTones: Record<StatusTone, ToneColors> = {
-  neutral: { background: '#FAFAFA', border: '#E4E4E7', content: '#52525B' },
-  accent: { background: '#FAFAFA', border: '#E4E4E7', content: '#09090B' },
-  info: { background: '#F2F7FE', border: '#CFE0F7', content: '#1D4ED8' },
-  success: { background: '#F1F8F4', border: '#C8E6D4', content: '#15803D' },
-  warning: { background: '#FBF6E9', border: '#EADFB8', content: '#8A5A12' },
-  danger: { background: '#FCF2F2', border: '#F2CFCE', content: '#B91C1C' },
+  neutral: { background: '#F1EBDF', border: '#E0D8C8', content: '#5C5548' },
+  accent: { background: '#F1EBDF', border: '#E0D8C8', content: '#2A2620' },
+  info: { background: '#EEF3F9', border: '#CBD9EA', content: '#2F5FA8' },
+  success: { background: '#EFF4EC', border: '#CDDDC9', content: '#3F7A4F' },
+  warning: { background: '#F7EFDD', border: '#E6D5B2', content: '#8A5A12' },
+  danger: { background: '#F8EDEA', border: '#EBCFC8', content: '#B3261E' },
 };
 
 const tokyoNightColors: ThemeColors = {
@@ -266,7 +268,11 @@ const catppuccinMochaTones: Record<StatusTone, ToneColors> = {
 
 const palettes: Record<
   NamedTheme,
-  { scheme: ColorScheme; colors: ThemeColors; tones: Record<StatusTone, ToneColors> }
+  {
+    scheme: ColorScheme;
+    colors: ThemeColors;
+    tones: Record<StatusTone, ToneColors>;
+  }
 > = {
   light: { scheme: 'light', colors: lightColors, tones: lightTones },
   dark: { scheme: 'dark', colors: darkColors, tones: darkTones },
