@@ -16,6 +16,8 @@ export default function TabLayout() {
       initialRouteName="usage"
       tabBarPosition="bottom"
       screenOptions={{
+        // Keep horizontal swipes, but nested scrolling below lets a vertical
+        // drag with slight sideways drift scroll instead of changing tabs.
         swipeEnabled: true,
         animationEnabled: true,
         tabBarShowIcon: true,
@@ -26,8 +28,6 @@ export default function TabLayout() {
           backgroundColor: theme.colors.tabBar,
           elevation: 0,
           shadowOpacity: 0,
-          borderTopColor: theme.colors.tabBarBorder,
-          borderTopWidth: 1,
           height:
             Math.max(
               touchTargets.tabBar,

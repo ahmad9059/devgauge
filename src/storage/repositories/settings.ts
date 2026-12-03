@@ -9,6 +9,7 @@ export const APP_SETTING_KEYS = [
   'dashboard.historyDays',
   'notifications.permissionAsked',
   'notifications.quietHours',
+  'analytics.enabled',
   'privacy.diagnosticsConsent',
   'capabilities.lastKnownManifest',
 ] as const;
@@ -143,7 +144,13 @@ function manifestCodec(): SettingCodec {
 }
 
 export const settingCodecs: Record<AppSettingKey, SettingCodec> = {
-  'appearance.theme': enumCodec(['system', 'light', 'dark']),
+  'appearance.theme': enumCodec([
+    'system',
+    'light',
+    'dark',
+    'tokyo-night',
+    'catppuccin-mocha',
+  ]),
   'appearance.textScale': enumCodec([
     'system',
     'compact',
@@ -155,6 +162,7 @@ export const settingCodecs: Record<AppSettingKey, SettingCodec> = {
   'dashboard.historyDays': integerCodec(1, 3650),
   'notifications.permissionAsked': booleanCodec(),
   'notifications.quietHours': quietHoursCodec(),
+  'analytics.enabled': booleanCodec(),
   'privacy.diagnosticsConsent': booleanCodec(),
   'capabilities.lastKnownManifest': manifestCodec(),
 };

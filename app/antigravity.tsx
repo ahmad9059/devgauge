@@ -28,6 +28,7 @@ import {
   tokenExchangeBody,
 } from '@/providers/antigravity/oauth';
 import { loadAntigravityQuota } from '@/providers/antigravity/quota';
+import { track } from '@/services/analytics/analytics';
 import { base64UrlEncode } from '@/services/auth/pkce';
 import { getAppDatabase } from '@/services/app-database-store';
 import { saveSessionSnapshot } from '@/services/web-session/session';
@@ -137,6 +138,10 @@ export default function AntigravityScreen() {
       credentialRef,
     });
     await reload();
+    track('provider_connected', {
+      provider: 'gemini_cli',
+      method: 'oauth',
+    });
     router.replace('/(tabs)/usage');
   };
 

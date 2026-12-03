@@ -23,14 +23,17 @@
 - Connecting and syncing uses first-party website HTTPS requests for Claude, Codex, Copilot, Command Code and OpenCode Go, plus Google OAuth/provider quota HTTPS requests for Antigravity. Provider website sign-in may involve identity providers; do not claim that every browser navigation is a quota API request.
 - The native bridge restricts origins/routes and capture size/time. OAuth quota reads use the stored account’s credential. Legacy partner/API adapter gates remain independent from the mounted application transports.
 - Usage/history is not uploaded to a DevGauge server. No reset broker/desktop companion is configured. Final account/policy review is still required.
-- No advertising identifiers; no telemetry/analytics SDK.
+- Optional Firebase Analytics events when the in-app toggle is enabled: app opens, screen names, provider connect/refresh outcomes, reminder configuration, and background refresh counts. Events carry no account identifiers, usage amounts, page text, tokens, cookies or API keys. Firebase receives an app-instance identifier and standard device/app metadata. Advertising ID is blocked in the manifest.
+- Analytics can be disabled at Settings → Privacy & Security; the SDK collection flag is turned off with it.
 
 ## 3. SDKs and dependencies
 
 - Expo / React Native modules (MIT), `expo-sqlite` (SQLCipher), `expo-secure-store`,
   `expo-notifications` (local only), `expo-crypto`.
 - `zod` (MIT) for runtime validation; `@noble/ed25519` + `@noble/hashes` (MIT)
-  for capability-manifest signatures. No analytics or crash-reporting SDK.
+  for capability-manifest signatures.
+- `@react-native-firebase/app` + `@react-native-firebase/analytics` for the
+  optional analytics described above. No crash-reporting SDK.
 
 ## 4. Android permissions
 
@@ -49,7 +52,7 @@
 
 ## 6. Play Data Safety mapping
 
-- **DevGauge server collection:** no DevGauge account/server or analytics. Provider authentication/usage requests transmit data to providers; this is not a completed Google Play classification.
+- **DevGauge server collection:** no DevGauge account or usage upload. Optional analytics sends aggregate app events to Firebase (Google) unless the user opts out; declare App interactions and App info/performance (app instance id, app version, device model/OS) in Data Safety. Provider authentication/usage requests transmit data to providers; this is not a completed Google Play classification.
 - **Stored on device only:** connection metadata, usage history, settings.
 - **Optional credential storage:** provider tokens/keys in secure storage, used
   only to authenticate the user's own provider account.

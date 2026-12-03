@@ -2,6 +2,7 @@ export { Button, IconButton } from './button';
 export type { ButtonSize, ButtonVariant } from './button';
 export { Card, CardDivider } from './card';
 export { EmptyState } from './empty-state';
+export { Field } from './field';
 export { ErrorState } from './error-state';
 export { Header, SectionTitle } from './header';
 export { Icon } from './icon';

@@ -13,7 +13,8 @@ import {
 } from './tokens';
 
 export type ColorScheme = 'light' | 'dark';
-export type ThemePreference = 'system' | ColorScheme;
+export type NamedTheme = 'light' | 'dark' | 'tokyo-night' | 'catppuccin-mocha';
+export type ThemePreference = 'system' | NamedTheme;
 
 /**
  * Every color the UI may render. Names are semantic (role-based), so both
@@ -183,6 +184,104 @@ const lightTones: Record<StatusTone, ToneColors> = {
   danger: { background: '#FCF2F2', border: '#F2CFCE', content: '#B91C1C' },
 };
 
+const tokyoNightColors: ThemeColors = {
+  background: '#1A1B26',
+  surface: '#16161E',
+  surfaceElevated: '#1F2335',
+  surfaceRaised: '#292E42',
+  surfaceSunken: '#16161E',
+  border: '#292E42',
+  borderStrong: '#3B4261',
+  controlBorder: '#545C7E',
+  textPrimary: '#C0CAF5',
+  textSecondary: '#A9B1D6',
+  textMuted: '#737AA2',
+  textInverse: '#16161E',
+  accent: '#7AA2F7',
+  accentMuted: '#A9B1D6',
+  accentContrast: '#16161E',
+  positive: '#9ECE6A',
+  warning: '#E0AF68',
+  danger: '#F7768E',
+  info: '#7DCFFF',
+  dangerFill: '#B4263A',
+  dangerContrast: '#FFFFFF',
+  focus: '#7AA2F7',
+  overlay: 'rgba(10, 10, 16, 0.75)',
+  skeleton: '#292E42',
+  progressTrack: '#292E42',
+  progressFill: '#7AA2F7',
+  tabBar: '#16161E',
+  tabBarBorder: '#292E42',
+};
+
+const tokyoNightTones: Record<StatusTone, ToneColors> = {
+  neutral: { background: '#1F2335', border: '#292E42', content: '#A9B1D6' },
+  accent: { background: '#1F2335', border: '#3B4261', content: '#7AA2F7' },
+  info: { background: '#16222E', border: '#1E3A5F', content: '#7DCFFF' },
+  success: { background: '#16261B', border: '#2C4A33', content: '#9ECE6A' },
+  warning: { background: '#2A2213', border: '#4A3B12', content: '#E0AF68' },
+  danger: { background: '#2A1620', border: '#5A2233', content: '#F7768E' },
+};
+
+const catppuccinMochaColors: ThemeColors = {
+  background: '#1E1E2E',
+  surface: '#181825',
+  surfaceElevated: '#1E1E2E',
+  surfaceRaised: '#313244',
+  surfaceSunken: '#11111B',
+  border: '#313244',
+  borderStrong: '#45475A',
+  controlBorder: '#585B70',
+  textPrimary: '#CDD6F4',
+  textSecondary: '#BAC2DE',
+  textMuted: '#A6ADC8',
+  textInverse: '#11111B',
+  accent: '#CBA6F7',
+  accentMuted: '#A6ADC8',
+  accentContrast: '#11111B',
+  positive: '#A6E3A1',
+  warning: '#F9E2AF',
+  danger: '#F38BA8',
+  info: '#89B4FA',
+  dangerFill: '#D20F39',
+  dangerContrast: '#FFFFFF',
+  focus: '#CBA6F7',
+  overlay: 'rgba(17, 17, 27, 0.75)',
+  skeleton: '#313244',
+  progressTrack: '#313244',
+  progressFill: '#CBA6F7',
+  tabBar: '#181825',
+  tabBarBorder: '#313244',
+};
+
+const catppuccinMochaTones: Record<StatusTone, ToneColors> = {
+  neutral: { background: '#313244', border: '#45475A', content: '#BAC2DE' },
+  accent: { background: '#2A2438', border: '#45475A', content: '#CBA6F7' },
+  info: { background: '#1B2438', border: '#31456A', content: '#89B4FA' },
+  success: { background: '#1B2A22', border: '#354D3A', content: '#A6E3A1' },
+  warning: { background: '#2A2618', border: '#4E4524', content: '#F9E2AF' },
+  danger: { background: '#2A1B22', border: '#52303C', content: '#F38BA8' },
+};
+
+const palettes: Record<
+  NamedTheme,
+  { scheme: ColorScheme; colors: ThemeColors; tones: Record<StatusTone, ToneColors> }
+> = {
+  light: { scheme: 'light', colors: lightColors, tones: lightTones },
+  dark: { scheme: 'dark', colors: darkColors, tones: darkTones },
+  'tokyo-night': {
+    scheme: 'dark',
+    colors: tokyoNightColors,
+    tones: tokyoNightTones,
+  },
+  'catppuccin-mocha': {
+    scheme: 'dark',
+    colors: catppuccinMochaColors,
+    tones: catppuccinMochaTones,
+  },
+};
+
 const scales = {
   spacing,
   radii,
@@ -196,13 +295,14 @@ const scales = {
 } as const;
 
 export function createTheme(
-  scheme: ColorScheme,
+  id: NamedTheme,
   fonts: ThemeFonts = systemFonts,
 ): Theme {
+  const palette = palettes[id];
   return {
-    scheme,
-    colors: scheme === 'dark' ? darkColors : lightColors,
-    tones: scheme === 'dark' ? darkTones : lightTones,
+    scheme: palette.scheme,
+    colors: palette.colors,
+    tones: palette.tones,
     fonts,
     ...scales,
   };
@@ -210,19 +310,21 @@ export function createTheme(
 
 export const lightTheme = createTheme('light');
 export const darkTheme = createTheme('dark');
+export const tokyoNightTheme = createTheme('tokyo-night');
+export const catppuccinMochaTheme = createTheme('catppuccin-mocha');
 
 export function resolveTheme(
   preference: ThemePreference,
   systemScheme: 'light' | 'dark' | 'unspecified' | null | undefined,
   fonts: ThemeFonts = systemFonts,
 ): Theme {
-  const scheme: ColorScheme =
+  const id: NamedTheme =
     preference === 'system'
       ? systemScheme === 'dark'
         ? 'dark'
         : 'light'
       : preference;
-  return createTheme(scheme, fonts);
+  return createTheme(id, fonts);
 }
 
 /** WCAG relative luminance for a 3/6-digit hex color. */

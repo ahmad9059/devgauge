@@ -51,6 +51,9 @@ export function ScreenScroll({
         contentContainerStyle,
       ]}
       keyboardShouldPersistTaps="handled"
+      // Android: let the enclosing top-tab pager defer to this vertical scroll
+      // instead of treating a small sideways drift as a page swipe.
+      nestedScrollEnabled
       {...rest}
     >
       {children}

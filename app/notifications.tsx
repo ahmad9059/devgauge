@@ -1,28 +1,31 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   AccessibilityInfo,
   Linking,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import {
   Button,
   Card,
-  Header,
+  EmptyState,
+  Field,
   ListRow,
   Notice,
   Screen,
   ScreenScroll,
   SectionTitle,
-  Stack,
+  Sheet,
+  StatusChip,
 } from '@/components/ui';
-import { useTheme } from '@/design/theme-provider';
 import { spacing } from '@/design/tokens';
+import { useTheme } from '@/design/theme-provider';
 import { formatDateTime } from '@/utils/format';
+import { track } from '@/services/analytics/analytics';
 import { getAppDatabase } from '@/services/app-database-store';
 import {
   createExpoNotificationScheduler,
@@ -49,6 +52,12 @@ import {
   saveManualResetReminder,
 } from '@/features/connections/manual-reset';
 import { ManualResetForm } from '@/features/connections/manual-reset-form';
+import {
+  RuleEditor,
+  type RuleProvider,
+} from '@/features/notifications/rule-editor';
+import { providerDescriptors } from '@/providers/registry';
+import type { ProviderId } from '@/domain/providers';
 import type {
   ManualResetEntry,
   NotificationRuleRecord,
@@ -56,48 +65,6 @@ import type {
   SnapshotWithWindows,
 } from '@/storage/types';
 import { withWriteTransaction } from '@/storage/write-transaction';
-
-function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  numeric = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  numeric?: boolean;
-}) {
-  const { theme, typography } = useTheme();
-  return (
-    <Stack gap="xs">
-      <Text style={[typography.label, { color: theme.colors.textPrimary }]}>
-        {label}
-      </Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={theme.colors.textMuted}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType={numeric ? 'decimal-pad' : 'default'}
-        style={[
-          styles.input,
-          typography.body,
-          {
-            color: theme.colors.textPrimary,
-            borderColor: theme.colors.controlBorder,
-            backgroundColor: theme.colors.surface,
-          },
-        ]}
-      />
-    </Stack>
-  );
-}
 
 export default function NotificationsScreen() {
   const { theme, typography } = useTheme();
@@ -110,10 +77,10 @@ export default function NotificationsScreen() {
   const [manual, setManual] = useState<ManualResetEntry[]>([]);
   const [permission, setPermission] = useState('Checking');
   const [canAskPermission, setCanAskPermission] = useState(false);
-  const [draft, setDraft] = useState<NotificationRuleRecord | null>(null);
-  const [value, setValue] = useState('80');
-  const [quietStart, setQuietStart] = useState('');
-  const [quietEnd, setQuietEnd] = useState('');
+  const [editorRule, setEditorRule] = useState<NotificationRuleRecord | null>(
+    null,
+  );
+  const [editorMode, setEditorMode] = useState<'new' | 'edit'>('new');
   const [manualEdit, setManualEdit] = useState<ManualResetEntry | null>(null);
   const [timezoneConfirmed, setTimezoneConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -166,28 +133,22 @@ export default function NotificationsScreen() {
     }
   };
   const edit = (rule: NotificationRuleRecord) => {
-    setDraft(rule);
-    setValue(
-      String(
-        rule.ruleType === 'threshold'
-          ? Math.round((rule.threshold ?? 0.8) * 100)
-          : (rule.leadMinutes ?? 15),
-      ),
-    );
-    setQuietStart(rule.quietHoursStart ?? '');
-    setQuietEnd(rule.quietHoursEnd ?? '');
+    setEditorMode('edit');
+    setEditorRule(rule);
     setManualEdit(null);
+    setMessage(null);
   };
   const add = (type: NotificationRuleRecord['ruleType']) => {
     const timestamp = new Date().toISOString();
-    edit({
+    setEditorMode('new');
+    setEditorRule({
       id: `usage-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       providerId: connections[0]?.providerId ?? null,
       ruleType: type,
       enabled: true,
       connectionId: null,
       windowExternalKey: null,
-      includeDetails: false,
+      includeDetails: true,
       threshold: type === 'threshold' ? 0.8 : null,
       leadMinutes: type === 'reset-reminder' ? 15 : null,
       quietHoursStart: null,
@@ -195,390 +156,347 @@ export default function NotificationsScreen() {
       createdAt: timestamp,
       updatedAt: timestamp,
     });
+    setMessage(null);
   };
-  const scopeAccounts = connections.filter(
-    (connection) => connection.providerId === draft?.providerId,
-  );
-  const scopeWindows = [
-    ...new Map(
-      scopeAccounts
-        .filter(
-          (connection) =>
-            !draft?.connectionId || connection.id === draft.connectionId,
-        )
-        .flatMap((connection) =>
-          (latest.get(connection.id)?.windows ?? []).map(
-            (window) => [window.externalKey, window.label] as const,
-          ),
-        ),
-    ).entries(),
-  ];
+  const providerChoices = useMemo<RuleProvider[]>(() => {
+    const byProvider = new Map<ProviderId, RuleProvider>();
+    for (const connection of connections) {
+      const id = connection.providerId;
+      const entry = byProvider.get(id) ?? {
+        id,
+        label: providerDescriptors[id].displayName,
+        accounts: [],
+        windows: [],
+      };
+      entry.accounts.push({
+        id: connection.id,
+        label:
+          connection.displayName ?? connection.accountHint ?? connection.id,
+      });
+      for (const window of latest.get(connection.id)?.windows ?? []) {
+        if (!entry.windows.some((item) => item.key === window.externalKey))
+          entry.windows.push({
+            key: window.externalKey,
+            label: window.label,
+          });
+      }
+      byProvider.set(id, entry);
+    }
+    return [...byProvider.values()];
+  }, [connections, latest]);
+  const providerLabel = (providerId: string | null) =>
+    providerId && providerId in providerDescriptors
+      ? providerDescriptors[providerId as ProviderId].displayName
+      : 'Provider';
+  const windowLabelFor = (rule: NotificationRuleRecord) =>
+    (rule.providerId &&
+      providerChoices
+        .find((provider) => provider.id === rule.providerId)
+        ?.windows.find((window) => window.key === rule.windowExternalKey)
+        ?.label) ||
+    'Any window';
+  const accountLabelFor = (rule: NotificationRuleRecord) =>
+    (rule.connectionId &&
+      connections.find((connection) => connection.id === rule.connectionId)
+        ?.displayName) ||
+    'All accounts';
+  const ruleTitle = (rule: NotificationRuleRecord) =>
+    `${providerLabel(rule.providerId)} · ${
+      rule.ruleType === 'threshold'
+        ? `${Math.round((rule.threshold ?? 0) * 100)}% used`
+        : `${rule.leadMinutes ?? 0} min before reset`
+    }`;
+  const saveEditedRule = (next: NotificationRuleRecord) => {
+    void run(async () => {
+      const db = await getAppDatabase();
+      await saveUsageRule(db, next);
+      track('notification_rule_saved', {
+        provider: next.providerId ?? 'all',
+        type: next.ruleType,
+        enabled: next.enabled,
+      });
+      if (next.enabled) await requestNotificationPermission();
+      await refreshUsageNotifications(db, createExpoNotificationScheduler());
+      setEditorRule(null);
+      setMessage('Alert saved.');
+    });
+  };
   const describeState = (ruleId: string) => {
-    const related = operations.filter(
-      (operation) => operation.rule_id === ruleId,
+    const states = new Set(
+      operations
+        .filter((operation) => operation.rule_id === ruleId)
+        .map((operation) => operation.state),
     );
-    if (!related.length) return 'Waiting for matching usage or a known reset';
-    return [...new Set(related.map((operation) => operation.state))].join(
-      ' · ',
-    );
+    if (states.has('denied')) return 'Blocked by Android notifications';
+    if (states.has('failed')) return 'Scheduling failed';
+    if (states.has('scheduled') || states.has('pending')) return 'Scheduled';
+    if (states.has('elapsed')) return 'Sent for this reset cycle';
+    return 'Watching for usage or a known reset';
   };
   return (
     <Screen edges={['left', 'right']}>
       <ScreenScroll>
-        <Header
-          title="Usage alerts & resets"
-          subtitle="Rules and local reminders on this device"
-        />
         <Card>
-          <ListRow
-            title="Android notification permission"
-            subtitle={permission}
-          />
-          <Button
-            label={
-              canAskPermission
-                ? 'Allow notifications'
-                : 'Open Android notification settings'
-            }
-            variant="secondary"
-            disabled={busy || permission === 'Checking'}
-            onPress={() =>
-              void run(async () => {
-                if (canAskPermission) await requestNotificationPermission();
-                else await Linking.openSettings();
-                const db = await getAppDatabase();
-                await refreshUsageNotifications(
-                  db,
-                  createExpoNotificationScheduler(),
-                );
-              })
-            }
-          />
-          <Button
-            label="Retry pending reminders"
-            variant="ghost"
-            loading={busy}
-            onPress={() =>
-              void run(async () => {
-                const db = await getAppDatabase();
-                await refreshUsageNotifications(
-                  db,
-                  createExpoNotificationScheduler(),
-                );
-              })
-            }
-          />
+          <View style={styles.statusRow}>
+            <View style={styles.grow}>
+              <Text
+                style={[
+                  typography.bodyStrong,
+                  { color: theme.colors.textPrimary },
+                ]}
+              >
+                Usage alerts
+              </Text>
+              <Text
+                style={[
+                  typography.caption,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
+                {permission === 'granted'
+                  ? 'Android notifications are allowed'
+                  : `Android permission: ${permission}`}
+              </Text>
+            </View>
+            <StatusChip
+              label={permission === 'granted' ? 'On' : 'Off'}
+              tone={permission === 'granted' ? 'success' : 'warning'}
+            />
+          </View>
+          <View style={styles.actions}>
+            <Button
+              size="compact"
+              variant="secondary"
+              label={
+                permission === 'granted'
+                  ? 'Android settings'
+                  : 'Allow notifications'
+              }
+              disabled={busy || permission === 'Checking'}
+              onPress={() =>
+                void run(async () => {
+                  if (canAskPermission) await requestNotificationPermission();
+                  else await Linking.openSettings();
+                  const db = await getAppDatabase();
+                  await refreshUsageNotifications(
+                    db,
+                    createExpoNotificationScheduler(),
+                  );
+                })
+              }
+            />
+            <Button
+              size="compact"
+              variant="ghost"
+              label="Retry pending"
+              loading={busy}
+              onPress={() =>
+                void run(async () => {
+                  const db = await getAppDatabase();
+                  await refreshUsageNotifications(
+                    db,
+                    createExpoNotificationScheduler(),
+                  );
+                })
+              }
+            />
+          </View>
         </Card>
-        <Notice tone="info" icon="information-outline">
-          Thresholds are checked when usage syncs. Consumption while the app is
-          closed cannot trigger a new threshold alert. Known reset reminders can
-          run while the app is closed. Quiet hours follow this device’s timezone
-          and defer reminders until they end.
-        </Notice>
+
         {message ? (
           <Notice tone="warning" icon="alert-outline">
             {message}
           </Notice>
         ) : null}
-        <SectionTitle>Usage rules</SectionTitle>
-        {rules.map((rule) => (
-          <Card key={rule.id}>
-            <ListRow
-              title={`${rule.providerId} · ${rule.ruleType === 'threshold' ? `${Math.round((rule.threshold ?? 0) * 100)}% threshold` : `${rule.leadMinutes ?? 0} min before reset`}`}
-              subtitle={`${rule.enabled ? describeState(rule.id) : 'Off'} · ${rule.connectionId ? 'Selected account' : 'All accounts'} · ${rule.windowExternalKey ?? 'All windows'}`}
-            />
-            <Button
-              label="Edit rule"
-              variant="secondary"
-              disabled={busy}
-              onPress={() => edit(rule)}
-            />
-            <Button
-              label="Delete rule"
-              variant="ghost"
-              disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  const db = await getAppDatabase();
-                  await withWriteTransaction(db, (tx) =>
-                    deleteNotificationRule(tx, rule.id),
-                  );
-                  await refreshUsageNotifications(
-                    db,
-                    createExpoNotificationScheduler(),
-                  );
-                  if (draft?.id === rule.id) setDraft(null);
-                })
-              }
-            />
-          </Card>
-        ))}
-        {!connections.length ? (
+
+        <SectionTitle caption="Checked whenever usage syncs.">
+          Your alerts
+        </SectionTitle>
+
+        {connections.length ? (
+          <Button
+            label="Create alert"
+            icon="plus"
+            disabled={busy}
+            onPress={() => add('threshold')}
+          />
+        ) : (
           <Notice tone="info" icon="information-outline">
             Connect a provider to configure usage alerts and reset reminders.
           </Notice>
-        ) : (
-          <Stack gap="sm">
-            <Button
-              label="Add threshold alert"
-              variant="secondary"
-              disabled={busy}
-              onPress={() => add('threshold')}
-            />
-            <Button
-              label="Add reset reminder"
-              variant="secondary"
-              disabled={busy}
-              onPress={() => add('reset-reminder')}
-            />
-          </Stack>
         )}
-        {draft ? (
-          <Card>
-            <SectionTitle>
-              {draft.ruleType === 'threshold' ? 'Threshold rule' : 'Reset rule'}
-            </SectionTitle>
-            <Text
-              style={[typography.label, { color: theme.colors.textPrimary }]}
-            >
-              Provider
-            </Text>
-            {[
-              ...new Set(
-                connections.map((connection) => connection.providerId),
-              ),
-            ].map((providerId) => (
-              <ListRow
-                key={providerId}
-                title={providerId}
-                selected={draft.providerId === providerId}
-                onPress={() =>
-                  setDraft({
-                    ...draft,
-                    providerId,
-                    connectionId: null,
-                    windowExternalKey: null,
-                  })
-                }
-              />
-            ))}
-            <Text
-              style={[typography.label, { color: theme.colors.textPrimary }]}
-            >
-              Account
-            </Text>
-            <ListRow
-              title="All accounts for this provider"
-              selected={!draft.connectionId}
-              onPress={() =>
-                setDraft({
-                  ...draft,
-                  connectionId: null,
-                  windowExternalKey: null,
-                })
-              }
-            />
-            {scopeAccounts.map((connection) => (
-              <ListRow
-                key={connection.id}
-                title={
-                  connection.displayName ??
-                  connection.accountHint ??
-                  connection.providerId
-                }
-                selected={draft.connectionId === connection.id}
-                onPress={() =>
-                  setDraft({
-                    ...draft,
-                    connectionId: connection.id,
-                    windowExternalKey: null,
-                  })
-                }
-              />
-            ))}
-            <Text
-              style={[typography.label, { color: theme.colors.textPrimary }]}
-            >
-              Window
-            </Text>
-            <ListRow
-              title="All windows"
-              selected={!draft.windowExternalKey}
-              onPress={() => setDraft({ ...draft, windowExternalKey: null })}
-            />
-            {scopeWindows.map(([key, label]) => (
-              <ListRow
-                key={key}
-                title={label}
-                selected={draft.windowExternalKey === key}
-                onPress={() => setDraft({ ...draft, windowExternalKey: key })}
-              />
-            ))}
-            {draft.ruleType === 'threshold' ? (
-              <View style={styles.presets}>
-                {[50, 80, 90, 100].map((percent) => (
-                  <Button
-                    key={percent}
-                    label={`${percent}%`}
-                    variant="secondary"
-                    onPress={() => setValue(String(percent))}
-                  />
-                ))}
-              </View>
-            ) : (
-              <Notice tone="info" icon="clock-outline">
-                Enter 0 for at-reset, or minutes before the provider-reported
-                reset. Unknown reset times are never guessed.
-              </Notice>
-            )}
-            <Field
-              label={
-                draft.ruleType === 'threshold'
-                  ? 'Custom threshold (%)'
-                  : 'Minutes before reset'
-              }
-              value={value}
-              onChange={setValue}
-              numeric
-            />
-            <Field
-              label="Quiet hours start (optional)"
-              value={quietStart}
-              onChange={setQuietStart}
-              placeholder="22:00"
-            />
-            <Field
-              label="Quiet hours end (optional)"
-              value={quietEnd}
-              onChange={setQuietEnd}
-              placeholder="08:00"
-            />
-            <ListRow
-              title="Enabled"
-              trailing={
-                <Switch
-                  accessibilityLabel="Rule enabled"
-                  value={draft.enabled}
-                  onValueChange={(enabled) => setDraft({ ...draft, enabled })}
+
+        {rules.length ? (
+          rules.map((rule) => (
+            <Card key={rule.id}>
+              <View style={styles.ruleHeader}>
+                <View style={styles.grow}>
+                  <Text
+                    style={[
+                      typography.bodyStrong,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
+                    {ruleTitle(rule)}
+                  </Text>
+                  <Text
+                    style={[
+                      typography.caption,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    {accountLabelFor(rule)} · {windowLabelFor(rule)}
+                  </Text>
+                </View>
+                <StatusChip
+                  label={rule.enabled ? 'On' : 'Off'}
+                  tone={rule.enabled ? 'success' : 'neutral'}
                 />
-              }
-            />
-            <ListRow
-              title="Include provider and window in notification"
-              subtitle="May appear on your lock screen. Account details are always omitted."
-              trailing={
-                <Switch
-                  accessibilityLabel="Include provider and window in notification"
-                  value={draft.includeDetails ?? false}
-                  onValueChange={(includeDetails) =>
-                    setDraft({ ...draft, includeDetails })
+              </View>
+              <Text
+                style={[typography.caption, { color: theme.colors.textMuted }]}
+              >
+                {rule.enabled ? describeState(rule.id) : 'Disabled'}
+              </Text>
+              <View style={styles.actions}>
+                <Button
+                  size="compact"
+                  variant="secondary"
+                  label="Edit"
+                  disabled={busy}
+                  onPress={() => edit(rule)}
+                />
+                <Button
+                  size="compact"
+                  variant="ghost"
+                  label="Delete"
+                  disabled={busy}
+                  onPress={() =>
+                    void run(async () => {
+                      const db = await getAppDatabase();
+                      await withWriteTransaction(db, (tx) =>
+                        deleteNotificationRule(tx, rule.id),
+                      );
+                      await refreshUsageNotifications(
+                        db,
+                        createExpoNotificationScheduler(),
+                      );
+                      if (editorRule?.id === rule.id) setEditorRule(null);
+                    })
                   }
                 />
-              }
-            />
-            <Notice tone="info" icon="information-outline">
-              Enabling a threshold already reached sends one alert for the
-              current cycle. Quiet-hour alerts that would arrive after that
-              cycle’s reset are skipped.
-            </Notice>
-            <Button
-              label="Save rule"
-              loading={busy}
-              onPress={() =>
-                void run(async () => {
-                  const db = await getAppDatabase();
-                  const next = {
-                    ...draft,
-                    threshold:
-                      draft.ruleType === 'threshold'
-                        ? Number(value) / 100
-                        : null,
-                    leadMinutes:
-                      draft.ruleType === 'reset-reminder'
-                        ? Number(value)
-                        : null,
-                    quietHoursStart: quietStart.trim() || null,
-                    quietHoursEnd: quietEnd.trim() || null,
-                    updatedAt: new Date().toISOString(),
-                  };
-                  await saveUsageRule(db, next);
-                  if (next.enabled) await requestNotificationPermission();
-                  await refreshUsageNotifications(
-                    db,
-                    createExpoNotificationScheduler(),
-                  );
-                  setDraft(null);
-                  setMessage('Rule saved. Scheduling status is shown above.');
-                })
-              }
-            />
-            <Button
-              label="Cancel edit"
-              variant="ghost"
-              disabled={busy}
-              onPress={() => setDraft(null)}
-            />
-          </Card>
-        ) : null}
-        <SectionTitle>Manual reset reminders</SectionTitle>
-        {(['claude', 'codex'] as const).map((providerId) => (
-          <Button
-            key={providerId}
-            label={`Add ${providerId} manual reset`}
-            variant="secondary"
-            disabled={busy}
-            onPress={() => {
-              const timestamp = new Date().toISOString();
-              setManualEdit({
-                id: `manual-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-                providerId,
-                label: 'Manual reset',
-                resetsAt: '',
-                sourceNote: null,
-                createdAt: timestamp,
-                updatedAt: timestamp,
-              });
-              setTimezoneConfirmed(false);
-              setDraft(null);
-            }}
+              </View>
+            </Card>
+          ))
+        ) : (
+          <EmptyState
+            icon="bell-outline"
+            title="No alerts yet"
+            description="Get a notification when usage crosses a limit or a reset is close."
           />
-        ))}
-        {manual.map((entry) => (
-          <Card key={entry.id}>
-            <ListRow
-              title={`${entry.providerId} · ${entry.label}`}
-              subtitle={`${formatDateTime(entry.resetsAt)} · ${describeState(`reset-rule-${entry.id}`)}`}
-            />
+        )}
+
+        <SectionTitle caption="Local reminders you set by hand.">
+          Manual resets
+        </SectionTitle>
+        <View style={styles.actions}>
+          {(['claude', 'codex'] as const).map((providerId) => (
             <Button
-              label="Edit time"
+              key={providerId}
+              size="compact"
               variant="secondary"
+              label={`Add ${providerLabel(providerId)}`}
               disabled={busy}
               onPress={() => {
-                setManualEdit(entry);
+                const timestamp = new Date().toISOString();
+                setManualEdit({
+                  id: `manual-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+                  providerId,
+                  label: 'Manual reset',
+                  resetsAt: '',
+                  sourceNote: null,
+                  createdAt: timestamp,
+                  updatedAt: timestamp,
+                });
                 setTimezoneConfirmed(false);
-                setDraft(null);
+                setEditorRule(null);
               }}
             />
-            <Button
-              label="Delete reminder"
-              variant="ghost"
-              disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  const db = await getAppDatabase();
-                  await deleteManualResetReminder(
-                    db,
-                    createExpoNotificationScheduler(),
-                    entry.id,
-                  );
-                  if (manualEdit?.id === entry.id) setManualEdit(null);
-                })
-              }
-            />
+          ))}
+        </View>
+        {manual.map((entry) => (
+          <Card key={entry.id}>
+            <View style={styles.ruleHeader}>
+              <View style={styles.grow}>
+                <Text
+                  style={[
+                    typography.bodyStrong,
+                    { color: theme.colors.textPrimary },
+                  ]}
+                >
+                  {providerLabel(entry.providerId)} · {entry.label}
+                </Text>
+                <Text
+                  style={[
+                    typography.caption,
+                    { color: theme.colors.textSecondary },
+                  ]}
+                >
+                  {formatDateTime(entry.resetsAt)}
+                </Text>
+              </View>
+            </View>
+            <Text
+              style={[typography.caption, { color: theme.colors.textMuted }]}
+            >
+              {describeState(`reset-rule-${entry.id}`)}
+            </Text>
+            <View style={styles.actions}>
+              <Button
+                size="compact"
+                variant="secondary"
+                label="Edit"
+                disabled={busy}
+                onPress={() => {
+                  setManualEdit(entry);
+                  setTimezoneConfirmed(false);
+                  setEditorRule(null);
+                }}
+              />
+              <Button
+                size="compact"
+                variant="ghost"
+                label="Delete"
+                disabled={busy}
+                onPress={() =>
+                  void run(async () => {
+                    const db = await getAppDatabase();
+                    await deleteManualResetReminder(
+                      db,
+                      createExpoNotificationScheduler(),
+                      entry.id,
+                    );
+                    if (manualEdit?.id === entry.id) setManualEdit(null);
+                  })
+                }
+              />
+            </View>
           </Card>
         ))}
-        {manualEdit ? (
-          <Card>
+      </ScreenScroll>
+
+      {manualEdit ? (
+        <Sheet
+          visible
+          title="Manual reset reminder"
+          onClose={() => setManualEdit(null)}
+        >
+          <ScrollView
+            style={{ maxHeight: 560 }}
+            contentContainerStyle={{ gap: 12 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <Field
               label="Reminder label"
               value={manualEdit.label}
@@ -622,22 +540,37 @@ export default function NotificationsScreen() {
               }}
             />
             <Button
-              label="Cancel edit"
+              label="Cancel"
               variant="ghost"
               onPress={() => setManualEdit(null)}
             />
-          </Card>
-        ) : null}
-      </ScreenScroll>
+          </ScrollView>
+        </Sheet>
+      ) : null}
+
+      {editorRule ? (
+        <RuleEditor
+          key={editorRule.id}
+          mode={editorMode}
+          initial={editorRule}
+          providers={providerChoices}
+          busy={busy}
+          error={message}
+          onClose={() => setEditorRule(null)}
+          onSave={saveEditedRule}
+        />
+      ) : null}
     </Screen>
   );
 }
+
 const styles = StyleSheet.create({
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: spacing.md,
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  grow: { flex: 1, gap: spacing.xxs },
+  ruleHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
   },
-  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

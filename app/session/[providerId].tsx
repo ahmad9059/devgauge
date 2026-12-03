@@ -10,6 +10,7 @@ import { spacing } from '@/design/tokens';
 import { useTheme } from '@/design/theme-provider';
 import type { UsageWindow } from '@/domain/usage';
 import { useReloadProviders } from '@/features/dashboard/app-providers';
+import { track } from '@/services/analytics/analytics';
 import { getAppDatabase } from '@/services/app-database-store';
 import { USAGE_BRIDGE_SCRIPT } from '@/services/web-session/bridge-script';
 import {
@@ -91,6 +92,10 @@ export default function SessionScreen() {
         nextId: () => `${sessionProvider}-${Date.now()}-${(ids += 1)}`,
       });
       await reload();
+      track('provider_connected', {
+        provider: sessionProvider,
+        method: 'web_session',
+      });
       setStatus('Connected.');
       router.replace('/(tabs)/usage');
     } catch {

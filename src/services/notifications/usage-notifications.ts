@@ -208,19 +208,26 @@ async function refresh(
           if (Date.parse(priorRequest.at) <= now.getTime())
             fireAt = new Date(priorRequest.at);
         }
-        const detailed = rule.includeDetails
-          ? `${connection.providerId} · ${window.label}: `
-          : '';
+        const percent = Math.round((window.utilization ?? 0) * 100);
+        const thresholdPercent = Math.round((rule.threshold ?? 0) * 100);
+        // Android already renders the app name above every notification; using
+        // it as the title duplicated it on the lock screen.
+        const title = rule.includeDetails
+          ? `${connection.providerId} · ${window.label}`
+          : rule.ruleType === 'threshold'
+            ? 'Usage alert'
+            : 'Reset reminder';
         const request: ReminderRequest = {
           id,
-          title: 'DevGauge',
+          title,
           providerId: connection.providerId,
           at: fireAt.toISOString(),
           body:
-            detailed +
-            (rule.ruleType === 'threshold'
-              ? 'A usage window reached your threshold.'
-              : 'Check your provider’s scheduled usage reset.'),
+            rule.ruleType === 'threshold'
+              ? rule.includeDetails
+                ? `Now at ${percent}% · alert at ${thresholdPercent}%.`
+                : 'A usage window reached your threshold.'
+              : 'Check your provider’s scheduled usage reset.',
         };
         desired.set(`devgauge.reminder.${id}`, {
           ruleId: rule.id,

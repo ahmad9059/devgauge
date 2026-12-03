@@ -140,7 +140,9 @@ export function ProviderCard({
     <Card
       testID={testID}
       onPress={onPress}
-      elevated={provider.state === 'connected'}
+      // Connected is the calm, default surface. Stale data is the state that
+      // needs attention, so it takes the raised card surface.
+      elevated={provider.state === 'stale'}
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={onPress ? 'Opens provider details' : undefined}
     >

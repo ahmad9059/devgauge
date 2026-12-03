@@ -51,6 +51,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           },
         },
       ],
+      // Firebase Analytics; the Android client config is copied by prebuild.
+      '@react-native-firebase/app',
       'expo-font',
       'expo-notifications',
       'expo-background-task',
@@ -74,6 +76,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ],
     extra: { appVariant: environment, marketingMode },
     android: {
+      googleServicesFile: './google-services.json',
       package:
         environment === 'production'
           ? productionPackage
@@ -87,6 +90,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.SYSTEM_ALERT_WINDOW',
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
+        // Analytics uses an app-instance id; advertising id is not needed.
+        'com.google.android.gms.permission.AD_ID',
       ],
       versionCode: 1,
       adaptiveIcon: {

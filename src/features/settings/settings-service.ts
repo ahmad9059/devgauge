@@ -40,6 +40,7 @@ export type AppSettings = {
   historyDays: number;
   quietHours: { start: string; end: string } | null;
   permissionAsked: boolean;
+  analyticsEnabled: boolean;
 };
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -49,6 +50,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   historyDays: 90,
   quietHours: null,
   permissionAsked: false,
+  analyticsEnabled: true,
 };
 
 export async function loadAppSettings(db: Database): Promise<AppSettings> {
@@ -59,6 +61,7 @@ export async function loadAppSettings(db: Database): Promise<AppSettings> {
     historyDays,
     quietHours,
     permissionAsked,
+    analyticsEnabled,
   ] = await Promise.all([
     getSetting(db, 'appearance.theme'),
     getSetting(db, 'appearance.textScale'),
@@ -66,6 +69,7 @@ export async function loadAppSettings(db: Database): Promise<AppSettings> {
     getSetting(db, 'dashboard.historyDays'),
     getSetting(db, 'notifications.quietHours'),
     getSetting(db, 'notifications.permissionAsked'),
+    getSetting(db, 'analytics.enabled'),
   ]);
 
   return {
@@ -85,6 +89,9 @@ export async function loadAppSettings(db: Database): Promise<AppSettings> {
     permissionAsked:
       (permissionAsked as boolean | null) ??
       DEFAULT_APP_SETTINGS.permissionAsked,
+    analyticsEnabled:
+      (analyticsEnabled as boolean | null) ??
+      DEFAULT_APP_SETTINGS.analyticsEnabled,
   };
 }
 
@@ -136,6 +143,14 @@ export async function saveQuietHours(
     quietHours,
     now.toISOString(),
   );
+}
+
+export async function saveAnalyticsEnabled(
+  db: Database,
+  value: boolean,
+  now: Date,
+): Promise<void> {
+  await setSetting(db, 'analytics.enabled', value, now.toISOString());
 }
 
 export async function savePermissionAsked(

@@ -50,7 +50,7 @@ export function ConnectorCard({
   const status = describeState(hasConnection ? provider.state : 'disconnected');
 
   return (
-    <Card testID={testID} elevated={isConnected}>
+    <Card testID={testID} elevated={provider.state === 'stale'}>
       <View style={styles.headerRow}>
         <ProviderLogo id={provider.id} size={30} />
         <View style={styles.titleBlock}>

@@ -4,6 +4,7 @@ import {
   DEFAULT_APP_SETTINGS,
   fromStoredTextScale,
   loadAppSettings,
+  saveAnalyticsEnabled,
   saveHistoryDays,
   savePermissionAsked,
   saveProviderOrder,
@@ -30,6 +31,7 @@ describe('settings service', () => {
     await saveHistoryDays(db, 30, NOW);
     await saveQuietHours(db, { start: '22:00', end: '07:00' }, NOW);
     await savePermissionAsked(db, true, NOW);
+    await saveAnalyticsEnabled(db, false, NOW);
 
     const settings = await loadAppSettings(db);
     expect(settings.theme).toBe('dark');
@@ -38,6 +40,7 @@ describe('settings service', () => {
     expect(settings.historyDays).toBe(30);
     expect(settings.quietHours).toEqual({ start: '22:00', end: '07:00' });
     expect(settings.permissionAsked).toBe(true);
+    expect(settings.analyticsEnabled).toBe(false);
   });
 
   it('round-trips every text-scale preset losslessly', () => {

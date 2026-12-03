@@ -8,8 +8,8 @@ import { createExpoNotificationScheduler } from '@/services/notifications/expo-s
 import { refreshUsageNotifications } from '@/services/notifications/usage-notifications';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import {
   Button,
@@ -32,7 +32,13 @@ import {
 } from '@/design/theme-provider';
 import type { ThemePreference } from '@/design/themes';
 import { spacing } from '@/design/tokens';
-import { saveTextScale, saveTheme } from '@/features/settings/settings-service';
+import {
+  loadAppSettings,
+  saveAnalyticsEnabled,
+  saveTextScale,
+  saveTheme,
+} from '@/features/settings/settings-service';
+import { setAnalyticsEnabled } from '@/services/analytics/analytics';
 import {
   getAppDatabase,
   resetAppDatabaseHandle,
@@ -57,6 +63,16 @@ const THEME_OPTIONS: {
     value: 'dark',
     label: 'Dark',
     description: 'Near-black instrument surfaces',
+  },
+  {
+    value: 'tokyo-night',
+    label: 'Tokyo Night',
+    description: 'Deep indigo with electric blue accents',
+  },
+  {
+    value: 'catppuccin-mocha',
+    label: 'Catppuccin Mocha',
+    description: 'Warm espresso base with mauve accents',
   },
 ];
 
@@ -84,6 +100,28 @@ export default function SettingsScreen() {
   const [textSheet, setTextSheet] = useState(false);
   const [dataAction, setDataAction] = useState<null | 'cache' | 'delete'>(null);
   const [dataMessage, setDataMessage] = useState<string | null>(null);
+  const [analyticsEnabled, setAnalyticsEnabledState] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getAppDatabase()
+      .then(loadAppSettings)
+      .then((settings) => {
+        if (active) setAnalyticsEnabledState(settings.analyticsEnabled);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistAnalytics = (value: boolean) => {
+    setAnalyticsEnabledState(value);
+    setAnalyticsEnabled(value);
+    getAppDatabase()
+      .then((db) => saveAnalyticsEnabled(db, value, new Date()))
+      .catch(() => undefined);
+  };
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const themeLabel =
@@ -212,6 +250,17 @@ export default function SettingsScreen() {
         <SectionTitle>Privacy &amp; Security</SectionTitle>
         <Card padded={false}>
           <View style={styles.cardPad}>
+            <ListRow
+              title="Anonymous usage analytics"
+              subtitle="Event counts only. No usage values, accounts, or page text."
+              trailing={
+                <Switch
+                  accessibilityLabel="Anonymous usage analytics"
+                  value={analyticsEnabled}
+                  onValueChange={persistAnalytics}
+                />
+              }
+            />
             <ListRow
               title="Privacy policy"
               showChevron

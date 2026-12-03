@@ -12,7 +12,8 @@ const DOCUMENTS: Record<
     title: 'Privacy policy',
     summary: 'What DevGauge stores on this device and what it does not.',
     body: [
-      'DevGauge has no DevGauge account, no analytics SDK, and no cloud sync. Nothing is sent to a DevGauge server.',
+      'DevGauge has no DevGauge account and does not upload your usage data. Optional anonymous app analytics are controlled in Settings > Privacy & Security and can be turned off at any time.',
+      'When analytics are enabled, Firebase Analytics records aggregate events such as app opens, screens viewed, provider connect and refresh outcomes, and reminder configuration. Events never include account identifiers, usage amounts, page content, tokens, cookies, API keys or passwords. Firebase receives an app-instance identifier and standard device/app metadata under Google’s terms.',
       'Website connectors open the provider page inside the app so you sign in directly with the provider. Antigravity uses Google authorization through a browser Custom Tab. Authentication and usage requests go to the provider and its identity services.',
       'Usage snapshots, connections, and preferences are stored in an encrypted local SQLite database (SQLCipher). The database key is generated on this device and kept in Android Keystore-backed secure storage; it is never uploaded.',
       'Provider tokens and API keys are stored only in secure storage, never in the database, logs, diagnostics, or notification content. Passwords and MFA codes are not captured. Provider website cookies remain in the device’s WebView storage and are not exported to diagnostics.',

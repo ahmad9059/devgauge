@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { StatusTone } from '@/design/themes';
-import { spacing } from '@/design/tokens';
+import { borderWidths, radii, spacing } from '@/design/tokens';
 import { useTheme } from '@/design/theme-provider';
+import type { StatusTone } from '@/design/themes';
 import type { IconName } from './icon';
 
 /**
- * Inline explanatory note. A thin tone rule carries the category; the text is
- * the message. No filled color field or decorative icon.
+ * Inline explanatory note. The tone is carried by a full, soft outline rather
+ * than a one-sided accent rule, so notices stay consistent with cards.
  */
 export function Notice({
   tone = 'info',
@@ -21,13 +21,16 @@ export function Notice({
   testID?: string;
 }) {
   const { theme, typography } = useTheme();
-  const color = theme.tones[tone].content;
+  const colors = theme.tones[tone];
   return (
     <View
       testID={testID}
       accessible
       accessibilityLabel={children}
-      style={[styles.container, { borderLeftColor: color }]}
+      style={[
+        styles.container,
+        { backgroundColor: colors.background, borderColor: colors.border },
+      ]}
     >
       <Text style={[typography.caption, { color: theme.colors.textSecondary }]}>
         {children}
@@ -38,8 +41,9 @@ export function Notice({
 
 const styles = StyleSheet.create({
   container: {
-    borderLeftWidth: 2,
-    paddingLeft: spacing.md,
-    paddingVertical: spacing.xxs,
+    borderWidth: borderWidths.thin,
+    borderRadius: radii.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
 });

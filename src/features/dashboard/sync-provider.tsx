@@ -26,6 +26,7 @@ import * as Crypto from 'expo-crypto';
 import type { UsageWindow } from '@/domain/usage';
 import type { ProviderId } from '@/domain/providers';
 import { fetchAntigravityUsage } from '@/providers/antigravity/sync';
+import { track } from '@/services/analytics/analytics';
 import { scheduleHistoryMaintenance } from '@/services/history-maintenance';
 import { getAppDatabase } from '@/services/app-database-store';
 import { createSecureStoreBackend } from '@/storage/secure-store-backend';
@@ -400,6 +401,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
             };
           }
           await reload().catch(() => undefined);
+          track('usage_refresh', {
+            provider: connection.providerId,
+            trigger,
+            outcome: outcome.status,
+          });
           if (outcome.status === 'success') {
             scheduleHistoryMaintenance(db);
             void refreshUsageNotifications(

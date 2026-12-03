@@ -19,6 +19,7 @@ import { fetchAntigravityUsage } from '@/providers/antigravity/sync';
 import { fetchHeadlessSession } from './web-session/headless-session';
 import { isSessionProvider } from './web-session/session-config';
 import { ProviderError } from '@/domain/errors';
+import { track } from './analytics/analytics';
 import { refreshUsageNotifications } from './notifications/usage-notifications';
 import { createExpoNotificationScheduler } from './notifications/expo-scheduler';
 import { scheduleHistoryMaintenance } from './history-maintenance';
@@ -86,6 +87,14 @@ TaskManager.defineTask(BACKGROUND_REFRESH_TASK, async () => {
       connections.map((connection) => connection.id),
       'retry',
     );
+    track('background_refresh', {
+      providers: outcomes.length,
+      succeeded: outcomes.filter((outcome) => outcome.status === 'success')
+        .length,
+      failed: outcomes.filter(
+        (outcome) => outcome.status === 'transient-failure',
+      ).length,
+    });
     scheduleHistoryMaintenance(db);
     await refreshUsageNotifications(db, createExpoNotificationScheduler());
     return outcomes.some((outcome) => outcome.status === 'transient-failure')

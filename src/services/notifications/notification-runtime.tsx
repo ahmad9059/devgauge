@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { usePathname, useRootNavigationState, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
+import { track } from '@/services/analytics/analytics';
 import { getAppDatabase } from '@/services/app-database-store';
 import { refreshUsageNotifications } from './usage-notifications';
 import {
@@ -51,6 +52,9 @@ export function NotificationRuntime() {
     );
     if (!route) return;
     handled.current = id;
+    track('notification_opened', {
+      provider: route.split('/').pop() ?? 'unknown',
+    });
     router.push(route);
     Notifications.clearLastNotificationResponse();
   }, [router, navigation?.key, pathname, response]);
