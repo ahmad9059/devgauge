@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { NotificationRuntime } from './notification-runtime';
+
 const state = vi.hoisted(() => ({
   pathname: '/',
   navigation: { key: 'root' } as { key: string } | undefined,
@@ -36,8 +38,6 @@ vi.mock('./expo-scheduler', () => ({
   createExpoNotificationScheduler: () => ({}),
   ensureNotificationChannel: async () => undefined,
 }));
-
-import { NotificationRuntime } from './notification-runtime';
 
 beforeEach(() => {
   vi.clearAllMocks();

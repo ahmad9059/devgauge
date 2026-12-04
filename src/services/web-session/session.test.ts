@@ -5,8 +5,10 @@ import {
   allowedSessionHost,
 } from '@/services/web-session/session-config';
 import { saveSessionSnapshot } from '@/services/web-session/session';
-import { extractUsageWindows } from '@/services/web-session/usage-extract';
-import { toDomainWindows } from '@/services/web-session/usage-extract';
+import {
+  extractUsageWindows,
+  toDomainWindows,
+} from '@/services/web-session/usage-extract';
 import { parseUsageText } from '@/services/web-session/usage-text';
 import { buildProviderViews } from '@/features/dashboard/provider-views';
 import { listProviderDescriptors } from '@/providers/registry';
