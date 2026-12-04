@@ -92,6 +92,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.WRITE_EXTERNAL_STORAGE',
         // Analytics uses an app-instance id; advertising id is not needed.
         'com.google.android.gms.permission.AD_ID',
+        'android.permission.ACCESS_ADSERVICES_AD_ID',
+        'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+        'android.permission.ACCESS_ADSERVICES_TOPICS',
+        'android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE',
       ],
       versionCode: 1,
       adaptiveIcon: {

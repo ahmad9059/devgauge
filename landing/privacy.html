@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy – DevGauge</title>
+    <meta name="description" content="How DevGauge stores and handles data on your Android device." />
+    <link rel="canonical" href="https://devgauge.devshub.xyz/privacy" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .legal {
+        width: min(72rem, calc(100% - 4rem));
+        margin: 0 auto;
+        padding: 4rem 0 6rem;
+      }
+      .legal h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(2.4rem, 4vw, 3.6rem);
+        letter-spacing: -0.02em;
+      }
+      .legal .updated {
+        margin: 0 0 2.5rem;
+        color: var(--muted);
+      }
+      .legal h2 {
+        margin: 2.5rem 0 0.75rem;
+        font-size: 1.35rem;
+      }
+      .legal p,
+      .legal li {
+        color: var(--ink-soft);
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      .legal ul {
+        padding-left: 1.25rem;
+      }
+      .legal a {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="nav">
+        <a class="brand" href="./" aria-label="DevGauge home">
+          <img class="brand__mark" src="assets/logo.png" alt="" width="292" height="256" />
+          <span class="brand__name">DevGauge</span>
+        </a>
+        <nav class="nav__links" aria-label="Legal">
+          <a href="./">Home</a>
+          <a href="terms">Terms</a>
+        </nav>
+      </header>
+
+      <main class="legal">
+        <h1>Privacy Policy</h1>
+        <p class="updated">Last updated: 4 December 2026</p>
+
+        <p>
+          DevGauge is a local-first Android dashboard for coding-agent usage. It has no
+          DevGauge account and does not upload your usage history to a DevGauge server.
+          This policy explains what stays on your device, what optional analytics are
+          collected, and how to turn them off.
+        </p>
+
+        <h2>Data stored on your device</h2>
+        <ul>
+          <li>Connection metadata (provider, account scope, opaque credential reference).</li>
+          <li>Usage snapshots and windows, refresh attempts, and settings.</li>
+          <li>Notification rules and locally scheduled reminders.</li>
+          <li>Provider tokens or API keys in Android Keystore-backed secure storage.</li>
+          <li>
+            Provider website cookies in the app-private Android WebView store, so your
+            provider sign-in persists between sessions.
+          </li>
+        </ul>
+        <p>
+          Usage history and settings are stored in an encrypted SQLite database
+          (SQLCipher). The database key is generated on your device and kept in secure
+          storage. Passwords and multi-factor codes are never captured.
+        </p>
+
+        <h2>Data sent to providers</h2>
+        <p>
+          Connecting and refreshing uses first-party HTTPS requests to the provider you
+          choose: Claude, Codex, GitHub Copilot, Command Code, OpenCode Go, or Antigravity
+          (Google OAuth). Authentication and usage requests go to those providers and
+          their identity services under their own privacy policies. DevGauge does not
+          proxy or upload this data anywhere else.
+        </p>
+
+        <h2>Optional analytics</h2>
+        <p>
+          If analytics are enabled, DevGauge uses Firebase Analytics (Google) to record
+          aggregate product events: app launches, screens viewed, provider connection and
+          refresh outcomes, reminder configuration, and background refresh counts.
+        </p>
+        <p>
+          These events never include account identifiers, email addresses, usage amounts,
+          page content, provider tokens, cookies, API keys, or passwords. Firebase
+          receives an app-instance identifier and standard device/app metadata (app
+          version, device model, operating-system version).
+        </p>
+        <p>
+          Analytics are optional. Turn them off at any time in
+          <strong>Settings → Privacy &amp; Security → Anonymous usage analytics</strong>.
+          Turning the switch off stops collection. DevGauge does not show ads and does not
+          use the Android advertising ID.
+        </p>
+
+        <h2>Retention and deletion</h2>
+        <p>
+          Detailed history is kept for 90 days by default; the latest successful snapshot
+          per connection is kept while the connection exists. In
+          <strong>Settings → Data</strong>:
+        </p>
+        <ul>
+          <li><strong>Clear cached usage</strong> removes snapshots but keeps connections.</li>
+          <li>
+            <strong>Delete all local data</strong> removes connections, snapshots,
+            credentials, settings, reminders, and the database key.
+          </li>
+        </ul>
+        <p>
+          Browser sign-in cookies can remain in WebView storage after disconnecting; sign
+          out on the provider website to end those sessions. Uninstalling the app removes
+          its local data.
+        </p>
+
+        <h2>Children</h2>
+        <p>
+          DevGauge is a developer tool and is not directed to children. It is not intended
+          for use by anyone under 18.
+        </p>
+
+        <h2>Changes and contact</h2>
+        <p>
+          Material changes will be reflected on this page with a new date. Questions or
+          data requests can be raised at
+          <a href="https://github.com/ahmad9059/devgauge/issues" rel="noopener"
+            >github.com/ahmad9059/devgauge/issues</a
+          >.
+        </p>
+      </main>
+    </div>
+  </body>
+</html>

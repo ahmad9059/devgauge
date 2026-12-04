@@ -5,6 +5,8 @@ A single-page, static hero section for DevGauge. There is no build step and no d
 ```text
 landing/
   index.html         Markup, SEO meta tags, Open Graph/Twitter cards, JSON-LD
+  privacy.html       Public Google Play privacy policy (/privacy via cleanUrls)
+  terms.html         Public terms of use (/terms via cleanUrls)
   styles.css         All styling, hover effects and entrance animation
   script.js          Dropdown menus and subtle phone parallax
   robots.txt         Crawler rules and sitemap pointer
