@@ -26,3 +26,6 @@ marketing/output/
 
 expo-env.d.ts
 # @end expo-cli
+
+# Local Playwright MCP artifacts
+.playwright-mcp/
