@@ -12,5 +12,110 @@
     "range": "<=1.4.0",
     "expires": "2026-11-06T00:00:00Z",
     "reason": "No upstream patch. Used by Expo Node.js certificate tooling, not the Android APK signer or DevGauge provider authentication. Expo Updates code signing is not configured. Review when an upstream fix is published."
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j",
+    "range": "<1.13.6",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Only reached through the Firebase JS SDK Firestore transport pulled in by @react-native-firebase/app. DevGauge uses Analytics only; no Firestore, gRPC or web SDK path runs in the app. Changing React Native Firebase versions conflicts with the locked Expo 57 peer graph."
+  },
+  {
+    "package": "cross-spawn",
+    "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+    "range": ">=7.0.0 <7.1.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Build/test tooling spawn helper used by ESLint and Expo CLI. Not bundled in the Android app."
+  },
+  {
+    "package": "cross-spawn",
+    "url": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh",
+    "range": ">=7.0.4 <7.1.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Build/test tooling spawn helper used by ESLint and Expo CLI. Not bundled in the Android app."
+  },
+  {
+    "package": "decode-uri-component",
+    "url": "https://github.com/advisories/GHSA-qr28-fpjm-wq7f",
+    "range": "<=0.5.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo Router deep-link query parsing. The patched decode-uri-component 0.5.1 is ESM-only and incompatible with the CJS query-string 7 used by expo-router 57; input comes from app deep links, not remote page content."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-7wch-p9px-956x",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-jc66-7q78-782g",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-8hrf-8g6f-7xwp",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-hqq3-7jhf-c5jx",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-5x38-2vff-x55p",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-rhr8-3pm8-cq29",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-6qrw-m8cv-hcxf",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "node-forge",
+    "url": "https://github.com/advisories/GHSA-2g46-22mc-6gwp",
+    "range": "<=1.4.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Expo code-signing and certificate tooling only. Expo Updates code signing is disabled and DevGauge does not use node-forge for provider authentication or APK signing."
+  },
+  {
+    "package": "ws",
+    "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+    "range": ">=8.0.0 <8.23.0",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Metro/dev-server WebSocket transport. Not bundled in the Android app."
+  },
+  {
+    "package": "ws",
+    "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+    "range": ">=7.0.0 <7.5.14",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Metro/dev-server WebSocket transport. Not bundled in the Android app."
+  },
+  {
+    "package": "zod",
+    "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+    "range": "<4.6.6",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Nested Expo CLI/config validation copy (3.25.76). The app direct dependency is zod 4.6.7; this advisory only affects build-time validation of oversized constraints."
   }
 ]
