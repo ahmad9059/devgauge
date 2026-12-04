@@ -6,7 +6,7 @@ import type { WebViewErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 
 import { Button, ErrorState, Header, Notice, Screen } from '@/components/ui';
 import { diagnosticsEnabled } from '@/config/diagnostics-runtime';
-import { spacing } from '@/design/tokens';
+import { radii, spacing } from '@/design/tokens';
 import { useTheme } from '@/design/theme-provider';
 import type { UsageWindow } from '@/domain/usage';
 import { useReloadProviders } from '@/features/dashboard/app-providers';
@@ -56,7 +56,7 @@ export default function SessionScreen() {
   const syncedRef = useRef(false);
   const quotaDeadlineRef = useRef<number | null>(null);
   const [windows, setWindows] = useState<UsageWindow[]>([]);
-  const [status, setStatus] = useState('Connecting…');
+  const [status, setStatus] = useState('Opening the provider page…');
   const [busy, setBusy] = useState(false);
   const loadAttempts = useRef(0);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,7 +78,7 @@ export default function SessionScreen() {
   const sync = async () => {
     if (windows.length === 0 || sessionProvider === null) return;
     setBusy(true);
-    setStatus('Syncing usage…');
+    setStatus('Saving usage…');
     try {
       const db = await getAppDatabase();
       let ids = 0;
@@ -96,11 +96,11 @@ export default function SessionScreen() {
         provider: sessionProvider,
         method: 'web_session',
       });
-      setStatus('Connected.');
+      setStatus('Connected');
       router.replace('/(tabs)/usage');
     } catch {
       syncedRef.current = false;
-      setStatus('Could not sync. Checking again…');
+      setStatus('Could not save usage. Retrying…');
     } finally {
       setBusy(false);
     }
@@ -175,7 +175,7 @@ export default function SessionScreen() {
     if (retryTimer.current) clearTimeout(retryTimer.current);
     loadAttempts.current = 0;
     setLoadError(null);
-    setStatus('Connecting…');
+    setStatus('Opening the provider page…');
     webView.current?.reload();
   };
 
@@ -205,11 +205,12 @@ export default function SessionScreen() {
   const onLoadSuccess = () => {
     loadAttempts.current = 0;
     setLoadError(null);
-    setStatus((current) =>
-      /^(Connection problem|Could not connect)/.test(current)
-        ? 'Connecting…'
-        : current,
-    );
+    setStatus((current) => {
+      if (syncedRef.current || windows.length > 0) return current;
+      if (/^(Connection problem|Could not connect)/.test(current))
+        return 'Opening the provider page…';
+      return 'Sign in if needed. Usage is captured automatically.';
+    });
   };
 
   const onMessage = (event: WebViewMessageEvent) => {
@@ -280,7 +281,7 @@ export default function SessionScreen() {
       }
       if (windows.length > 0) {
         setWindows(windows);
-        setStatus('Usage found. Finishing…');
+        setStatus('Usage found. Saving…');
       }
     } catch {
       // Non-JSON messages are ignored.
@@ -290,15 +291,29 @@ export default function SessionScreen() {
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <View style={styles.screen}>
-        <Header title={config.label} />
-        {sessionProvider === 'opencode-go' ? (
-          <Notice tone="warning" icon="flask-outline">
-            OpenCode Go is experimental and has not been verified against a live
-            account. Usage may be missing if the console changes.
-          </Notice>
-        ) : null}
-        <View style={styles.statusRow}>
-          {busy ? (
+        <Header
+          title={config.label}
+          right={
+            <Button
+              size="compact"
+              variant="secondary"
+              label="Reload"
+              icon="refresh"
+              onPress={reloadPage}
+              disabled={busy}
+            />
+          }
+        />
+        <View
+          style={[
+            styles.statusBanner,
+            {
+              borderColor: theme.colors.border,
+              backgroundColor: theme.colors.surface,
+            },
+          ]}
+        >
+          {busy || (windows.length === 0 && !loadError) ? (
             <ActivityIndicator
               size="small"
               color={theme.colors.textSecondary}
@@ -306,14 +321,22 @@ export default function SessionScreen() {
           ) : null}
           <Text
             accessibilityLiveRegion="polite"
+            numberOfLines={2}
             style={[
-              typography.monoCaption,
+              typography.caption,
+              styles.statusText,
               { color: theme.colors.textSecondary },
             ]}
           >
             {status}
           </Text>
         </View>
+        {sessionProvider === 'opencode-go' ? (
+          <Notice tone="warning" icon="flask-outline">
+            OpenCode Go is experimental and has not been verified against a live
+            account. Usage may be missing if the console changes.
+          </Notice>
+        ) : null}
         <View style={styles.webviewWrap}>
           <WebView
             ref={webView}
@@ -360,12 +383,6 @@ export default function SessionScreen() {
             )}
           />
         </View>
-        <Button
-          label="Reload"
-          variant="ghost"
-          icon="refresh"
-          onPress={reloadPage}
-        />
       </View>
     </Screen>
   );
@@ -373,7 +390,18 @@ export default function SessionScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: spacing.lg, gap: spacing.md },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  statusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radii.pill,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+  },
+  statusText: { flexShrink: 1 },
   webviewWrap: { flex: 1, borderRadius: 8, overflow: 'hidden' },
   webview: { flex: 1 },
   loadError: {

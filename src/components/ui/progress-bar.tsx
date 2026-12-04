@@ -111,6 +111,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     textAlign: 'right',
   },
-  track: { height: 12, borderRadius: radii.pill, overflow: 'hidden' },
+  track: { height: 18, borderRadius: radii.pill, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radii.pill },
 });

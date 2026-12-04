@@ -6,17 +6,20 @@ import { useTheme } from '@/design/theme-provider';
 export function Header({
   title,
   subtitle,
+  leading,
   right,
   testID,
 }: {
   title: string;
   subtitle?: string;
+  leading?: ReactNode;
   right?: ReactNode;
   testID?: string;
 }) {
   const { theme, typography } = useTheme();
   return (
     <View style={styles.row} testID={testID}>
+      {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
         <Text
           accessibilityRole="header"
@@ -69,7 +72,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  text: { flexShrink: 1, gap: 2 },
+  text: { flex: 1, gap: 2 },
+  leading: { alignSelf: 'center' },
   right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   section: { gap: 4 },
 });

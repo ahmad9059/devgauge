@@ -25,7 +25,7 @@ import {
   Sheet,
   StatusChip,
 } from '@/components/ui';
-import { Monogram } from '@/components/ui/monogram';
+import { ProviderLogo } from '@/components/usage/provider-logo';
 import { spacing } from '@/design/tokens';
 import { useTheme } from '@/design/theme-provider';
 import {
@@ -133,7 +133,7 @@ export default function ProviderDetailScreen() {
           subtitle={
             provider.planName ? `${provider.planName} · ${source}` : source
           }
-          right={<Monogram label={provider.monogram} size={44} />}
+          leading={<ProviderLogo id={provider.id} size={42} />}
         />
 
         <View style={styles.statusRow}>
@@ -223,6 +223,7 @@ export default function ProviderDetailScreen() {
               title="Last updated"
               trailing={
                 <Text
+                  numberOfLines={1}
                   style={[
                     typography.label,
                     { color: theme.colors.textSecondary },
