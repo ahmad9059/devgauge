@@ -6,7 +6,7 @@ Everything needed for the first Play submission.
 |---|---|
 | Signed AAB | `artifacts/devgauge-1.0.0-arm64.aab` |
 | AAB checksum | `artifacts/devgauge-1.0.0-arm64.aab.sha256` |
-| AAB SHA-256 | `e0fe30707392987ba601066a9fb6827edc6bf24d17ef268bc34790c4c73cd9bc` |
+| AAB SHA-256 | `068157120686830326dbcc3c1b8d4ceb1b31d81aef63506d29816bc2155e24f1` |
 | Upload key | `.release/` (private, ignored by Git — back it up) |
 | Listing copy | `docs/store/play-listing.md` |
 | Data Safety answers | `docs/store/data-safety.md` |

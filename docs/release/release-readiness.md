@@ -89,7 +89,7 @@ design until an account is available.
 
 Fresh signed AAB built from the release tree
 (`artifacts/devgauge-1.0.0-arm64.aab`, SHA-256
-`e0fe30707392987ba601066a9fb6827edc6bf24d17ef268bc34790c4c73cd9bc`) and verified
+`068157120686830326dbcc3c1b8d4ceb1b31d81aef63506d29816bc2155e24f1`) and verified
 with bundletool, jarsigner and 16 KB ELF alignment: `app.devgauge`, version 1.0.0
 (code 1), minSdk 24, targetSdk 36, arm64-v8a only, production Firebase client,
 no advertising-ID/ads-services permissions. Listing copy, Data Safety and content
