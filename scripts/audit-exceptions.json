@@ -117,5 +117,12 @@
     "range": "<4.6.6",
     "expires": "2027-06-01T00:00:00Z",
     "reason": "Nested Expo CLI/config validation copy (3.25.76). The app direct dependency is zod 4.6.7; this advisory only affects build-time validation of oversized constraints."
+  },
+  {
+    "package": "cross-spawn",
+    "url": "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+    "range": ">=7.0.0 <7.1.1",
+    "expires": "2027-06-01T00:00:00Z",
+    "reason": "Build/test tooling spawn helper used by ESLint and Expo CLI on Windows. Not bundled in the Android app; CI runs on Linux."
   }
 ]
