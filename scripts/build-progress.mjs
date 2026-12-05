@@ -23,9 +23,9 @@ const bundle = process.env.ANDROID_BUNDLE === '1';
 const marketing = process.env.DEVGAUGE_MARKETING === '1';
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 const output = bundle
-  ? `artifacts/devgauge-${version}-arm64.aab`
+  ? `artifacts/devgauge-${version}.aab`
   : production
-    ? `artifacts/devgauge-${version}-arm64.apk`
+    ? `artifacts/devgauge-${version}.apk`
     : marketing
       ? 'artifacts/devgauge-marketing.apk'
       : `artifacts/devgauge-preview-${artifact}.apk`;

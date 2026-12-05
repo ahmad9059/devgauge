@@ -14,7 +14,7 @@
   <a href="https://github.com/ahmad9059/devgauge/releases"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version: 1.0.0" /></a>
   <a href="https://github.com/ahmad9059/devgauge/actions/workflows/ci.yml"><img src="https://github.com/ahmad9059/devgauge/actions/workflows/ci.yml/badge.svg" alt="Android CI" /></a>
   <img src="https://img.shields.io/badge/platform-Android-green" alt="Platform: Android" />
-  <img src="https://img.shields.io/badge/architecture-ARM64-555" alt="Architecture: ARM64" />
+  <img src="https://img.shields.io/badge/architecture-ARM64%20%2B%20x86_64-555" alt="Architecture: ARM64 and x86_64" />
   <img src="https://img.shields.io/badge/storage-local--first-555" alt="Storage: local-first" />
   <a href="https://github.com/ahmad9059/devgauge/stargazers"><img src="https://img.shields.io/github/stars/ahmad9059/devgauge?style=flat" alt="GitHub stars" /></a>
 </p>
@@ -54,7 +54,7 @@ DevGauge brings coding-agent usage into a single dashboard. Connect your provide
 
 The application is local-first. Connection metadata, usage snapshots, and preferences are stored on your device. Authentication and refresh requests go to the selected providers and their identity services; usage history is not uploaded to a DevGauge backend.
 
-The repository includes the Android application, provider integrations, encrypted storage, background refresh, and local notification scheduling. The first release is **DevGauge 1.0.0**, distributed as a signed ARM64 APK through [GitHub Releases](https://github.com/ahmad9059/devgauge/releases).
+The repository includes the Android application, provider integrations, encrypted storage, background refresh, and local notification scheduling. The first release is **DevGauge 1.0.0**, distributed as a signed APK through [GitHub Releases](https://github.com/ahmad9059/devgauge/releases).
 
 ## Features
 
@@ -91,7 +91,7 @@ DevGauge is an independent project and is not affiliated with or endorsed by the
 ### Install from GitHub Releases
 
 1. Open [GitHub Releases](https://github.com/ahmad9059/devgauge/releases).
-2. Download `devgauge-1.0.0-arm64.apk` from the v1.0.0 release assets.
+2. Download `devgauge-1.0.0.apk` from the v1.0.0 release assets.
 3. Allow installation from your browser or file manager when Android prompts you.
 4. Open the APK and install DevGauge.
 
@@ -101,13 +101,13 @@ Development and preview installations use separate package IDs. The release inst
 
 ### Requirements
 
-- An Android device or emulator with the `arm64-v8a` architecture.
+- An Android device or emulator with the `arm64-v8a` or `x86_64` architecture.
   The release requires Android 7.0 (API 24) or later.
 - Node.js 24 LTS and npm for building from source.
 - Android Studio, an Android SDK, and a compatible Java runtime for local Android builds.
 - A provider account for each connector you want to use.
 
-All configured Android builds package ARM64 native libraries only. Intel x86 and x86_64 emulators are not supported by these artifacts.
+Android builds package `arm64-v8a` and `x86_64` native libraries. This supports ARM64 phones plus x86_64 emulators, Chromebooks and tablets.
 
 ### Build the release APK from source
 
@@ -124,14 +124,14 @@ If you intend to use Antigravity, configure the OAuth client values documented i
 The completed APK is written to:
 
 ```text
-artifacts/devgauge-1.0.0-arm64.apk
-artifacts/devgauge-1.0.0-arm64.apk.sha256
+artifacts/devgauge-1.0.0.apk
+artifacts/devgauge-1.0.0.apk.sha256
 ```
 
 Install it using Android Debug Bridge with a connected device:
 
 ```sh
-adb install -r artifacts/devgauge-1.0.0-arm64.apk
+adb install -r artifacts/devgauge-1.0.0.apk
 ```
 
 The build reports progress and elapsed time. Full output is recorded in `artifacts/android-build-release.log`. On the first run, it creates a persistent signing key and credentials in the ignored `.release/` directory. Back up that directory securely: future updates must use the same key. A source build with a different signing key cannot update an installed official APK in place.
@@ -184,7 +184,7 @@ Read the [security policy](SECURITY.md) for vulnerability reporting and the [pri
 
 ### Start a development build
 
-After installing dependencies and preparing an ARM64 device or emulator:
+After installing dependencies and preparing an ARM64 or x86_64 device/emulator:
 
 ```sh
 npm run android

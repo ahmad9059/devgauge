@@ -46,13 +46,13 @@ for (const variant of ['development', 'preview', 'production']) {
   )?.[1]?.android;
   assert.equal(properties.enableMinifyInReleaseBuilds, true);
   assert.equal(properties.enableShrinkResourcesInReleaseBuilds, true);
-  assert.deepEqual(properties.buildArchs, ['arm64-v8a']);
+  assert.deepEqual(properties.buildArchs, ['arm64-v8a', 'x86_64']);
   assert.ok(properties.extraProguardRules.includes('RNHeadlessAppLoader'));
 }
 
 for (const [artifact, abis] of [
-  ['phone', ['arm64-v8a']],
-  ['universal', ['arm64-v8a']],
+  ['phone', ['arm64-v8a', 'x86_64']],
+  ['universal', ['arm64-v8a', 'x86_64']],
 ]) {
   const config = JSON.parse(
     execFileSync('node', ['node_modules/expo/bin/cli', 'config', '--json'], {

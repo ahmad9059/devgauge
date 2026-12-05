@@ -77,7 +77,7 @@ without waiting six hours.
 The generated release manifest now blocks the template's unused
 `SYSTEM_ALERT_WINDOW` and legacy external-storage permissions
 (`android.blockedPermissions`). The signed AAB was validated with bundletool:
-`app.devgauge`, version 1.0.0 (code 1), minSdk 24, targetSdk 36, arm64-v8a only,
+`app.devgauge`, version 1.0.0 (code 2), minSdk 24, targetSdk 36, arm64-v8a and x86_64,
 `jarsigner` verified, and every native library is 16 KB aligned. The Antigravity
 client id is inlined in the production JS bundle.
 
@@ -88,10 +88,10 @@ design until an account is available.
 ## 2026-12-04 Play submission package
 
 Fresh signed AAB built from the release tree
-(`artifacts/devgauge-1.0.0-arm64.aab`, SHA-256
-`068157120686830326dbcc3c1b8d4ceb1b31d81aef63506d29816bc2155e24f1`) and verified
+(`artifacts/devgauge-1.0.0.aab`, SHA-256
+`28602eaf446da9b42856094717168f828ceb8ad88ce88ca993b5287dc50221a5`) and verified
 with bundletool, jarsigner and 16 KB ELF alignment: `app.devgauge`, version 1.0.0
-(code 1), minSdk 24, targetSdk 36, arm64-v8a only, production Firebase client,
+(code 2), minSdk 24, targetSdk 36, arm64-v8a and x86_64, production Firebase client,
 no advertising-ID/ads-services permissions. Listing copy, Data Safety and content
 rating answers, and the console checklist are in `docs/store/`. Play icon, feature
 graphic and six 1080×1920 sample-data screenshots are in `assets/store/`. Public

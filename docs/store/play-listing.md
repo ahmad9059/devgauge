@@ -55,7 +55,7 @@ GOOD TO KNOW
 • Reset reminders run locally. Threshold alerts are checked when usage syncs,
   including the six-hour background refresh.
 • OpenCode Go is experimental until it is verified with a live account.
-• Requires Android 7.0 or later on an ARM64 device.
+• Requires Android 7.0 or later on an ARM64 or x86_64 device, including supported Chromebooks.
 • Free and open source (MIT): github.com/ahmad9059/devgauge
 ```
 

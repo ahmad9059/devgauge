@@ -47,7 +47,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             // it, preventing WorkManager from starting a killed app headlessly.
             extraProguardRules:
               '-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { *; }',
-            buildArchs: ['arm64-v8a'],
+            // ARM64 phones plus x86_64 emulators, Chromebooks and tablets.
+            buildArchs: ['arm64-v8a', 'x86_64'],
           },
         },
       ],
@@ -97,7 +98,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.ACCESS_ADSERVICES_TOPICS',
         'android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE',
       ],
-      versionCode: 1,
+      versionCode: 2,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#000000',

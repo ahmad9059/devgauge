@@ -4,9 +4,9 @@
 
 - [ ] `npm ci && npm run check && npm run format:check`
 - [ ] `npm run android:release-aab`
-- [ ] Verify `artifacts/devgauge-1.0.0-arm64.aab` and its `.sha256`
-- [ ] Confirm `versionName` / `versionCode` in `app.config.ts` (1.0.0 / 1 for the
-      first upload; bump the code for every later upload)
+- [ ] Verify `artifacts/devgauge-1.0.0.aab` and its `.sha256`
+- [ ] Confirm `versionName` / `versionCode` in `app.config.ts` (1.0.0 / 2 for this
+      upload; bump the code for every later upload)
 - [ ] Back up `.release/` (upload keystore + `signing.json`) somewhere private
 - [ ] Confirm `google-services.json` has the `app.devgauge` client
 - [ ] Check the pre-launch report after the first upload
