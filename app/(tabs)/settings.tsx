@@ -75,6 +75,26 @@ const THEME_OPTIONS: {
     label: 'Catppuccin Mocha',
     description: 'Warm espresso base with mauve accents',
   },
+  {
+    value: 'dracula',
+    label: 'Dracula',
+    description: 'Vivid violet night with pink and cyan accents',
+  },
+  {
+    value: 'nord',
+    label: 'Nord',
+    description: 'Arctic blue-grey with bright frost accents',
+  },
+  {
+    value: 'gruvbox',
+    label: 'Gruvbox',
+    description: 'Warm retro charcoal with bright orange accents',
+  },
+  {
+    value: 'aurora',
+    label: 'Aurora',
+    description: 'Deep-space navy with electric cyan and violet',
+  },
 ];
 
 const TEXT_SCALE_LABELS: Record<TextScale, string> = {
