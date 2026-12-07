@@ -150,6 +150,10 @@ export const settingCodecs: Record<AppSettingKey, SettingCodec> = {
     'dark',
     'tokyo-night',
     'catppuccin-mocha',
+    'dracula',
+    'nord',
+    'gruvbox',
+    'aurora',
   ]),
   'appearance.textScale': enumCodec([
     'system',

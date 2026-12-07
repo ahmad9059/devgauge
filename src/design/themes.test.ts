@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  auroraTheme,
   contrastRatio as contrast,
   customFonts,
   darkTheme,
+  draculaTheme,
+  gruvboxTheme,
   lightTheme,
+  nordTheme,
   resolveTheme,
 } from './themes';
 
 const themes = [
   ['light', lightTheme],
   ['dark', darkTheme],
+  ['dracula', draculaTheme],
+  ['nord', nordTheme],
+  ['gruvbox', gruvboxTheme],
+  ['aurora', auroraTheme],
 ] as const;
 
 describe('theme tokens', () => {
